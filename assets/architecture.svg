@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1530" viewBox="0 0 1800 1530" role="img" aria-labelledby="title description">
+<title id="title">环境变了，智能体该沿用经验，还是换个做法？</title>
+<desc id="description">双循环架构设计。执行环 A1 至 A7 根据环境变化选择快速反应或比较方案，检查反馈。学习环 B1 至 B6 对照验证后启用经验版本，新任务重新核对前提。订单原型只实现了部分机制。</desc>
+<style>text{font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}.code{font-family:Consolas,"Courier New",monospace}</style>
+<defs><marker id="m797e72" viewBox="0 0 12 12" markerWidth="6" markerHeight="6" orient="auto" refX="11" refY="6"><path fill="#797e72" d="M0 1L12 6L0 11Z"/></marker><marker id="m155851" viewBox="0 0 12 12" markerWidth="6" markerHeight="6" orient="auto" refX="11" refY="6"><path fill="#155851" d="M0 1L12 6L0 11Z"/></marker><marker id="m973f21" viewBox="0 0 12 12" markerWidth="6" markerHeight="6" orient="auto" refX="11" refY="6"><path fill="#973f21" d="M0 1L12 6L0 11Z"/></marker></defs>
+<rect x="0" y="0" width="1800" height="1530" rx="0" fill="#fffefa" stroke="none" stroke-width="2"/>
+<rect x="64" y="42" width="41" height="7" rx="0" fill="#155851" stroke="none" stroke-width="2"/>
+<text x="123" y="54" font-size="23" font-weight="660" fill="#155851" text-anchor="start">魔搭 4.3    /    长程任务中的自我改进</text>
+<text x="1736" y="54" font-size="22" font-weight="520" fill="#484f49" text-anchor="end">双循环架构设计稿     ·     订单原型已实测</text>
+<text x="60" y="134" font-size="60" font-weight="780" fill="#252923" text-anchor="start">环境变了，智能体该沿用经验，还是换个做法？</text>
+<text x="64" y="190" font-size="28" font-weight="480" fill="#484f49" text-anchor="start">基础模型与外部评分规则保持不变。智能体只调整受影响的决定，验证有效后再把新经验带到下一次任务。</text>
+<path d="M64 224H1736" stroke="#d9d6c8" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<rect x="64" y="248" width="46" height="46" rx="11" fill="#155851" stroke="none" stroke-width="2"/>
+<text x="87" y="282" font-size="28" font-weight="700" fill="#fffefa" text-anchor="middle" class="code">A</text>
+<text x="129" y="283" font-size="34" font-weight="760" fill="#252923" text-anchor="start">执行环</text>
+<text x="256" y="282" font-size="23" font-weight="500" fill="#484f49" text-anchor="start">这次任务怎么做？</text>
+<path d="M914 273h56" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+<text x="986" y="282" font-size="22" font-weight="500" fill="#484f49" text-anchor="start">任务流程</text>
+<path d="M1123 273h56" stroke="#155851" stroke-width="4" fill="none" stroke-linejoin="round" marker-end="url(#m155851)"/>
+<text x="1195" y="282" font-size="22" font-weight="500" fill="#155851" text-anchor="start">分流与复用</text>
+<path d="M1360 273h56" stroke="#973f21" stroke-width="2.7" fill="none" stroke-linejoin="round" marker-end="url(#m973f21)" stroke-dasharray="9 7"/>
+<text x="1432" y="282" font-size="22" font-weight="500" fill="#973f21" text-anchor="start">异常处理与回退</text>
+<g id="B5-A3">
+<path d="M1668 1130H1714Q1736 1130 1736 1108V350Q1736 328 1714 328H892Q870 328 870 350V441" stroke="#155851" stroke-width="4.5" fill="none" stroke-linejoin="round" marker-end="url(#m155851)"/>
+</g>
+<rect x="1094.5" y="307" width="421" height="42" rx="5" fill="#fffefa" stroke="none" stroke-width="2"/>
+<text x="1305" y="336" font-size="23" font-weight="540" fill="#155851" text-anchor="middle">下次任务按需读取，重新核对适用条件</text>
+<g id="A1-A2">
+<path d="M322 516H375" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<g id="A2-A3">
+<path d="M649 516H712" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<g id="A3-A4">
+<path d="M1012 516H1040Q1055 516 1055 501V439Q1055 424 1070 424H1101" stroke="#155851" stroke-width="3.5" fill="none" stroke-linejoin="round" marker-end="url(#m155851)"/>
+</g>
+<g id="A3-A5">
+<path d="M1055 501V593Q1055 608 1070 608H1101" stroke="#155851" stroke-width="3.5" fill="none" stroke-linejoin="round" marker-end="url(#m155851)"/>
+</g>
+<g id="A4-A5">
+<path d="M1355 480V550" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<rect x="1247" y="499" width="216" height="32" rx="0" fill="#fffefa" stroke="none" stroke-width="2"/>
+<text x="1355" y="522" font-size="20" font-weight="540" fill="#484f49" text-anchor="middle">存疑且有时间</text>
+<g id="A4-A6">
+<path d="M1620 424H1654Q1671 424 1671 441V779Q1671 796 1654 796H1625" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<g id="A5-A6">
+<path d="M1440 665V715" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<g id="A6-A7">
+<path d="M1267 748H683" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<rect x="860" y="727" width="228" height="42" rx="5" fill="#fffefa" stroke="none" stroke-width="2"/>
+<text x="974" y="756" font-size="22" font-weight="540" fill="#484f49" text-anchor="middle">工具回执与外部反馈</text>
+<g id="A7-A2">
+<path d="M498 718V598" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<rect x="395" y="639" width="206" height="42" rx="5" fill="#fffefa" stroke="none" stroke-width="2"/>
+<text x="498" y="668" font-size="22" font-weight="540" fill="#484f49" text-anchor="middle">未完成，更新观察</text>
+<path d="M1267 830H1207" stroke="#973f21" stroke-width="2.7" fill="none" stroke-linejoin="round" marker-end="url(#m973f21)" stroke-dasharray="9 7"/>
+<path d="M773 830H682" stroke="#973f21" stroke-width="2.7" fill="none" stroke-linejoin="round" marker-end="url(#m973f21)" stroke-dasharray="9 7"/>
+<g id="A7-B1">
+<path d="M498 869V993Q498 1009 482 1009H208Q192 1009 192 1025V1050" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<rect x="236.5" y="988" width="219" height="42" rx="5" fill="#fffefa" stroke="none" stroke-width="2"/>
+<text x="346" y="1017" font-size="21" font-weight="540" fill="#484f49" text-anchor="middle">任务结束，进入复盘</text>
+<g id="A1">
+<text x="64" y="486" font-size="22" font-weight="700" fill="#68675b" text-anchor="start" class="code">A1</text>
+<text x="105" y="487" font-size="28" font-weight="730" fill="#252923" text-anchor="start">接收任务</text>
+<text x="64" y="532" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">明确目标与交付要求</text>
+<text x="64" y="566" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">核对权限、时限和预算</text>
+</g>
+<g id="A2">
+<text x="389" y="486" font-size="22" font-weight="700" fill="#68675b" text-anchor="start" class="code">A2</text>
+<text x="430" y="487" font-size="28" font-weight="730" fill="#252923" text-anchor="start">判断变化</text>
+<text x="389" y="532" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">找出哪些前提变了</text>
+<text x="389" y="566" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">保留不受影响的决定</text>
+</g>
+<g id="A3">
+<rect x="716" y="441" width="296" height="151" rx="13" fill="#155851" stroke="none" stroke-width="2"/>
+<text x="737" y="486" font-size="22" font-weight="700" fill="#dcefe8" text-anchor="start" class="code">A3</text>
+<text x="778" y="487" font-size="28" font-weight="730" fill="#fffefa" text-anchor="start">选择应对方式</text>
+<text x="737" y="532" font-size="23" font-weight="440" fill="#fffefa" text-anchor="start">查找旧经验与反例</text>
+<text x="737" y="566" font-size="23" font-weight="440" fill="#fffefa" text-anchor="start">判断当前条件是否适用</text>
+</g>
+<g id="A4">
+<rect x="1105" y="367" width="515" height="113" rx="12" fill="#e7f1ec" stroke="none" stroke-width="2"/>
+<text x="1129" y="410" font-size="22" font-weight="720" fill="#155851" text-anchor="start" class="code">A4</text>
+<text x="1170" y="411" font-size="28" font-weight="740" fill="#155851" text-anchor="start">快速反应</text>
+<text x="1129" y="453" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">条件吻合，核对风险后沿用已有预案</text>
+</g>
+<g id="A5">
+<rect x="1105" y="552" width="515" height="113" rx="12" fill="#e7f1ec" stroke="none" stroke-width="2"/>
+<text x="1129" y="595" font-size="22" font-weight="720" fill="#155851" text-anchor="start" class="code">A5</text>
+<text x="1170" y="596" font-size="28" font-weight="740" fill="#155851" text-anchor="start">推演并比较方案</text>
+<text x="1129" y="638" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">预测结果，权衡收益、风险和等待成本</text>
+</g>
+<g id="A6">
+<text x="1284" y="762" font-size="22" font-weight="700" fill="#68675b" text-anchor="start" class="code">A6</text>
+<text x="1325" y="763" font-size="28" font-weight="730" fill="#252923" text-anchor="start">执行一步</text>
+<text x="1284" y="808" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">核对权限与剩余预算</text>
+<text x="1284" y="842" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">调用工具，记录预期和成本</text>
+</g>
+<g id="A7">
+<text x="389" y="763" font-size="22" font-weight="700" fill="#68675b" text-anchor="start" class="code">A7</text>
+<text x="430" y="764" font-size="28" font-weight="730" fill="#252923" text-anchor="start">核对反馈</text>
+<text x="389" y="809" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">对照预期与实际结果</text>
+<text x="389" y="843" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">完成则交付，否则再观察</text>
+</g>
+<g id="exception">
+<rect x="775" y="780" width="430" height="107" rx="12" fill="#fbf1e9" stroke="none" stroke-width="2"/>
+<text x="800" y="820" font-size="25" font-weight="710" fill="#973f21" text-anchor="start">异常或超时</text>
+<text x="793" y="861" font-size="22" font-weight="500" fill="#973f21" text-anchor="start">保存现场，重试前核对是否已执行</text>
+</g>
+<path d="M64 916H475M521 916H1681" stroke="#d9d6c8" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<rect x="64" y="934" width="46" height="46" rx="11" fill="#155851" stroke="none" stroke-width="2"/>
+<text x="87" y="968" font-size="28" font-weight="700" fill="#fffefa" text-anchor="middle" class="code">B</text>
+<text x="129" y="969" font-size="34" font-weight="760" fill="#252923" text-anchor="start">学习环</text>
+<text x="256" y="968" font-size="23" font-weight="500" fill="#484f49" text-anchor="start">下次该改什么？</text>
+<text x="581" y="968" font-size="23" font-weight="700" fill="#155851" text-anchor="start">订单示例</text>
+<text x="706" y="968" font-size="23" font-weight="460" fill="#484f49" text-anchor="start">上一张表用元，新表可能用分。能否只在单位不明时查列说明？</text>
+<g id="B1-B2">
+<path d="M320 1130H375" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<g id="B2-B3">
+<path d="M645 1130H707" stroke="#797e72" stroke-width="3" fill="none" stroke-linejoin="round" marker-end="url(#m797e72)"/>
+</g>
+<g id="B3-B4">
+<path d="M971 1130H1031" stroke="#155851" stroke-width="3.5" fill="none" stroke-linejoin="round" marker-end="url(#m155851)"/>
+</g>
+<g id="B4-B5">
+<path d="M1337 1130H1403" stroke="#155851" stroke-width="3.5" fill="none" stroke-linejoin="round" marker-end="url(#m155851)"/>
+</g>
+<text x="1370" y="1112" font-size="20" font-weight="620" fill="#155851" text-anchor="middle">通过</text>
+<path d="M505 1206V1300Q505 1316 521 1316H670" stroke="#973f21" stroke-width="2.7" fill="none" stroke-linejoin="round" marker-end="url(#m973f21)" stroke-dasharray="9 7"/>
+<rect x="448" y="1238" width="114" height="42" rx="5" fill="#fffefa" stroke="none" stroke-width="2"/>
+<text x="505" y="1267" font-size="21" font-weight="540" fill="#973f21" text-anchor="middle">证据不足</text>
+<path d="M1187 1206V1300Q1187 1316 1171 1316H1051" stroke="#973f21" stroke-width="2.7" fill="none" stroke-linejoin="round" marker-end="url(#m973f21)" stroke-dasharray="9 7"/>
+<rect x="1088" y="1238" width="198" height="42" rx="5" fill="#fffefa" stroke="none" stroke-width="2"/>
+<text x="1187" y="1267" font-size="21" font-weight="540" fill="#973f21" text-anchor="middle">无收益或出现退化</text>
+<g id="B1">
+<text x="64" y="1100" font-size="22" font-weight="700" fill="#68675b" text-anchor="start" class="code">B1</text>
+<text x="105" y="1101" font-size="28" font-weight="730" fill="#252923" text-anchor="start">还原决策</text>
+<text x="64" y="1146" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">回看当时的判断依据</text>
+<text x="64" y="1180" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">保留版本、操作和结果</text>
+</g>
+<g id="B2">
+<text x="389" y="1100" font-size="22" font-weight="700" fill="#68675b" text-anchor="start" class="code">B2</text>
+<text x="430" y="1101" font-size="28" font-weight="730" fill="#252923" text-anchor="start">调查原因</text>
+<text x="389" y="1146" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">查环境变化与操作失误</text>
+<text x="389" y="1180" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">排除偶然，再判断原因</text>
+</g>
+<g id="B3">
+<text x="717" y="1100" font-size="22" font-weight="700" fill="#68675b" text-anchor="start" class="code">B3</text>
+<text x="758" y="1101" font-size="28" font-weight="730" fill="#252923" text-anchor="start">只改一处</text>
+<text x="717" y="1146" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">提出可检验的改法</text>
+<text x="717" y="1180" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">写明适用和失效条件</text>
+</g>
+<g id="B4">
+<rect x="1036" y="1055" width="301" height="151" rx="13" fill="#155851" stroke="none" stroke-width="2"/>
+<text x="1057" y="1100" font-size="22" font-weight="700" fill="#dcefe8" text-anchor="start" class="code">B4</text>
+<text x="1098" y="1101" font-size="28" font-weight="730" fill="#fffefa" text-anchor="start">对照验证</text>
+<text x="1057" y="1146" font-size="23" font-weight="440" fill="#fffefa" text-anchor="start">同等预算比较新旧版</text>
+<text x="1057" y="1180" font-size="23" font-weight="440" fill="#fffefa" text-anchor="start">测新场景，也测旧能力</text>
+</g>
+<g id="B5">
+<rect x="1407" y="1055" width="261" height="151" rx="13" fill="#e7f1ec" stroke="#9cbcaa" stroke-width="2"/>
+<text x="1428" y="1100" font-size="22" font-weight="700" fill="#155851" text-anchor="start" class="code">B5</text>
+<text x="1469" y="1101" font-size="28" font-weight="730" fill="#155851" text-anchor="start">启用新版</text>
+<text x="1428" y="1146" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">保留依据和旧版</text>
+<text x="1428" y="1180" font-size="23" font-weight="440" fill="#484f49" text-anchor="start">供后续任务选用</text>
+</g>
+<g id="B6">
+<rect x="674" y="1247" width="374" height="138" rx="12" fill="#fbf1e9" stroke="none" stroke-width="2"/>
+<text x="698" y="1287" font-size="22" font-weight="700" fill="#973f21" text-anchor="start" class="code">B6</text>
+<text x="744" y="1288" font-size="27" font-weight="720" fill="#973f21" text-anchor="start">保留或恢复旧版</text>
+<text x="698" y="1330" font-size="23" font-weight="460" fill="#973f21" text-anchor="start">记录疑点和反例，暂缓更新</text>
+<text x="698" y="1363" font-size="23" font-weight="460" fill="#973f21" text-anchor="start">若新版有害，退回旧版</text>
+</g>
+<path d="M64 1420H1736" stroke="#d9d6c8" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<text x="64" y="1468" font-size="22" font-weight="710" fill="#155851" text-anchor="start">已实测</text>
+<text x="165" y="1468" font-size="22" font-weight="480" fill="#484f49" text-anchor="start">订单查询、提交、独立判分、经验卡修订及三组对照</text>
+<text x="911" y="1468" font-size="22" font-weight="710" fill="#484f49" text-anchor="start">待验证</text>
+<text x="1013" y="1468" font-size="22" font-weight="480" fill="#484f49" text-anchor="start">动态分流、自动启用与回退、跨任务迁移效果</text>
+</svg>

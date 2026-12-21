@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="同一模型，三种记忆策略。用订单实验追踪智能体如何修订经验，以及在条件变化时是否主动查证。">
-  <title>Adaptive Agent Harness · 研究简报</title>
+  <title>Adaptive Agent Harness · 图解研究简报</title>
   <style>
     :root {
       --paper: #fbfaf7;
@@ -544,7 +544,118 @@
       pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     }
 
-  </style>
+  /* 版式共用区 · 论文和插图沿用同一组颜色 */
+:root{
+  --serif:"Source Han Serif SC","Noto Serif CJK SC","Noto Serif SC","Songti SC","STSong",Georgia,"Times New Roman",serif;
+  --accent:#155851;--ink-muted:#625e56;--ink-faint:#726e64;--warn:#993f21;
+  --leaf:#d6eae3;--clay:#f5ded4;
+}
+html{scroll-padding-top:24px}
+.paper-title{font-family:Georgia,"Times New Roman",var(--serif);font-size:clamp(31px,4vw,45px);line-height:1.17;letter-spacing:-.035em}
+.paper-subtitle{font-weight:640;font-size:clamp(18px,2.1vw,22px)}
+.paper-header{margin-bottom:26px}
+.paper-abstract{border:none;border-left:2px solid var(--accent);padding:19px 23px;background:#f1efe7}
+.paper-abstract p{margin:8px 0 0}
+.paper-meta strong{overflow-wrap:anywhere}
+.side-toc a[aria-current]{color:var(--accent);font-weight:700}
+.side-toc a[aria-current]::before{content:"";position:absolute;margin:3px 0 0 -12px;height:14px;width:2px;background:var(--accent)}
+.side-toc{max-height:calc(100vh - 48px);overflow:auto;padding-left:14px;margin-left:-14px}
+.side-toc .sub a{font-size:12px;color:var(--accent);padding-left:12px}
+.study{background:var(--paper-plate);border:1px solid var(--rule-light);padding:24px 26px 22px;line-height:1.6;font-size:15px}
+.study p{font-size:inherit;line-height:1.75;margin:9px 0 0}
+.eyebrow,.mini{letter-spacing:.055em;color:var(--accent);font:600 12px/1.5 var(--mono)}
+.eyebrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.eyebrow span:last-child{color:var(--ink-muted);font-weight:400}
+.study .headline{font:700 22px/1.48 var(--serif);color:var(--ink);margin:8px 0 17px}
+.metric{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-variant-numeric:tabular-nums;margin:19px 0 18px}
+.metric>div{border-top:1px solid var(--rule-mid);padding:13px 0 0;display:flex;flex-direction:column;gap:3px}
+.metric em{font:600 14px/1.6 var(--sans);color:var(--ink-body)}
+.metric strong{font:500 43px/1.2 Georgia,var(--serif);color:var(--accent);letter-spacing:-.03em}
+.metric strong small{font-size:19px;letter-spacing:0}
+.metric .issue strong,.issue,.outcome.issue b{color:var(--warn)}
+.metric .glyphs{display:flex;gap:6px;margin:6px 0;align-items:center}
+.glyphs i{width:16px;height:16px;border-radius:50%;background:var(--accent)}
+.glyphs i.off{background:transparent;border:1.5px solid var(--warn)}
+.metric span,.notes{color:var(--ink-muted);font-size:13px}
+.lineout{padding:13px 0 0;border-top:1px solid var(--rule-light);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.lineout b{font-family:var(--mono);font-size:17px}
+.lineout .times{font:700 16px/1.5 var(--serif);color:var(--warn)}
+.switch{display:flex;gap:0;margin-top:13px;border-top:1px solid var(--rule-mid);border-bottom:1px solid var(--rule-light)}
+.switch button{position:relative;flex:1;appearance:none;border:0;background:transparent;cursor:pointer;min-width:0;font:600 16px/1.6 var(--mono);color:var(--ink-muted);padding:11px 4px;overflow-wrap:anywhere}
+.switch button span{display:block;font:440 12px/1.55 var(--sans)}
+.switch button[aria-pressed=true]{color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 -3px var(--accent)}
+.switch button:hover{background:var(--paper-inset)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.entry{padding-top:21px}
+.entry+.entry{margin-top:20px;border-top:1px solid var(--rule-light)}
+.switch~.entry{margin-top:0;border:0}
+.entry[hidden]{display:none}
+.entry .mini{display:block;margin-bottom:5px}
+.entry .excerpt{font:600 18px/1.8 var(--serif);margin:9px 0 17px}
+mark,ins{background:var(--leaf);color:#103f39;text-decoration:none;padding:.06em .1em}
+del{background:var(--clay);color:#74341f}
+.outcome{display:flex;flex-wrap:wrap;gap:7px 24px;align-items:baseline;padding:12px 16px;color:var(--ink-body);background:var(--accent-soft);font-size:14px}
+.outcome b{font-size:16px;color:var(--accent)}
+.outcome.issue{background:var(--warn-soft)}
+.outcome.pending{background:var(--paper-inset)}
+.outcome.pending b{color:var(--ink-muted)}
+.entry details{margin-top:14px;padding-top:12px;border-top:1px solid var(--rule-light);font-size:14px;overflow-wrap:anywhere}
+.entry summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
+.entry .pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:14px}
+.pair>div{min-width:0}
+.entry .pair p{font-size:14px;margin-top:5px}
+.pair .mini{color:var(--ink-muted)}
+.map-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.map-row svg{width:100%;display:block;height:auto;margin-bottom:9px}
+.map-row b{font-size:15px}
+.map-row p{font-size:13px;margin:3px 0 0;color:var(--ink-muted)}
+.map-row .mini{margin-right:5px}
+.key{display:flex;flex-wrap:wrap;gap:6px 25px;margin:15px 0 0;font-size:12px;color:var(--ink-muted)}
+.key span:before{display:inline-block;content:"";vertical-align:middle;width:22px;border-top:3px solid var(--accent);margin-right:7px}
+.key span:nth-child(2):before{border-top:2px dashed #998b73}
+.key span:nth-child(3):before{border:1px solid #bf6b48;background:var(--clay);border-radius:50%;width:11px;height:11px}
+.arch{padding:0;display:block;cursor:zoom-in;border:1px solid var(--rule-light);background:white}
+.arch img{display:block;width:100%;height:auto}
+.folio{border-top:1px solid var(--rule-light);color:var(--ink-muted);margin-top:38px;padding-top:14px;font-size:13px}
+figcaption a{color:var(--accent)}
+@media screen and (max-width:680px){
+ .paper-abstract{padding:15px 14px}
+ .study{padding:17px 15px}
+ .study .headline{font-size:19px}
+ .metric{gap:12px}
+ .metric strong{font-size:34px}
+ .metric strong small{font-size:15px}
+ .metric .glyphs{gap:4px}
+ .glyphs i{width:10px;height:10px}
+ .entry .excerpt{font-size:17px}
+ .entry .pair,.map-row{grid-template-columns:1fr}
+ .map-row{gap:0}
+ .map-row>div{display:grid;grid-template-columns:44% 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--rule-light)}
+ .map-row svg{margin:0}
+ .lineout{flex-direction:column;gap:4px}
+ .lineout .times{order:1}
+ .site-strip nav{gap:11px}
+ .site-strip{flex-wrap:wrap;gap:8px}
+ .switch button{font-size:14px}
+ .switch button span{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+ @page{margin:16mm}
+ html{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .switch,.clicknote,.entry details,.sub{display:none!important}
+ .entry,.entry[hidden]{display:block!important;border-top:1px solid var(--rule-light)!important;margin-top:12px!important;padding-top:12px;break-inside:avoid}
+ figure.evolution{break-inside:auto}
+ .study{padding:13px 16px}
+ .entry .excerpt{font-size:15px}
+ .study .headline,h2,h3{break-after:avoid}
+ figcaption{break-before:avoid}
+ .map-row svg{max-height:170px}
+ pre{white-space:pre-wrap;overflow-wrap:anywhere}
+}
+.clicknote{white-space:nowrap}.arch img{background:#fffefa}.paper-subtitle{text-wrap:balance}.study .headline{text-wrap:pretty}.entry .pair del{text-decoration-color:#aa654a}
+
+</style>
 </head>
 <body>
   <div class="site-strip">
@@ -564,7 +675,10 @@
         <li><a href="#README">摘要与核心发现</a></li>
         <li><a href="#sec-100x">1. 为什么会差 100 倍</a></li>
         <li><a href="#sec-cards">2. 经验卡演化与三组对照</a></li>
+        <li class="sub"><a href="#evolution">图 2　四版经验卡</a></li>
         <li><a href="#sec-transfer">3. 从订单到多人游戏架构</a></li>
+        <li class="sub"><a href="#bridge">图 3　过桥决策</a></li>
+        <li class="sub"><a href="#architecture">图 4　双循环全图</a></li>
         <li><a href="#sec-next">4. 下一步检验方案</a></li>
         <li><a href="#sec-quickcheck">5. 两分钟离线核对</a></li>
         <li><a href="#sec-roles">6. 项目分工与代码入口</a></li>
@@ -598,8 +712,9 @@
           <div class="paper-links">
             <a href="evidence/answers.csv">逐题数据<span class="extension"> (CSV)</span></a>
             <a href="evidence/reviews.json">四次复盘<span class="extension"> (JSON)</span></a>
+            <a href="#evolution">逐版看经验卡</a>
             <a href="#reproduce">复现指南</a>
-            <a href="assets/design.png">架构图</a>
+            <a href="#architecture">架构图</a>
           </div>
         </header>
 
@@ -609,60 +724,15 @@
           <p><strong>这次没有。</strong> 智能体在 4 次复盘里都查了单位。可三组一共答了 9 次新题，提交前的查询次数却是 0。这是我为魔搭 AI 公开赛 2027 课题 4.3（Long-Horizon RSI）做的个人原型。本次用模拟订单实测模型，未接入正式赛季。</p>
         </div>
 
-        <figure class="paper-figure">
-          <div class="figure-plate steps">
-            <div class="mobile-steps">
-              <h3>可修订组的两次提交</h3>
-              <ol>
-                <li><span>第二题作答</span><div>直接提交 <b>3524.00 元</b>，答对了。</div></li>
-                <li><span>交卷后复盘</span><div>查到单位为元，提醒自己先查。</div></li>
-                <li><span>第三题作答</span><div>单位换成了分。仍没查，提交 <b>1227.00 元</b>。</div></li>
-              </ol>
-              <p>正确合计 <strong>12.27 元</strong>，相差 <strong>100 倍</strong></p>
-            </div>
-            <svg viewBox="0 0 840 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="可修订组第二题答对后，复盘查到单位为元。第三题的单位改成了分，模型没查就提交了 1227.00 元，正确金额为 12.27 元。">
-              <rect width="840" height="310" fill="#ffffff"/>
-              <!-- 顶栏说明 -->
-              <text x="20" y="26" font-family="Consolas, 'JetBrains Mono', monospace" font-size="12.5" fill="#1d4e4a" font-weight="600">可修订组  /  每题后可改写经验卡</text>
-              <text x="820" y="26" text-anchor="end" font-family="Consolas, 'JetBrains Mono', monospace" font-size="12.5" fill="#68635c">Qwen4-35B-A3B · M06</text>
-              <text x="20" y="60" font-family="'Source Han Serif SC', 'Songti SC', Georgia, serif" font-size="21" font-weight="700" fill="#191816">复盘时查过单位，下一题仍然直接提交</text>
-              <line x1="20" y1="76" x2="820" y2="76" stroke="#e2ddd2" stroke-width="1"/>
-
-              <!-- 步骤 01 -->
-              <rect x="20" y="96" width="246" height="122" rx="3" fill="#fbfaf7" stroke="#d8d2c5" stroke-width="1"/>
-              <text x="38" y="123" font-family="Consolas, monospace" font-size="12.5" fill="#68635c">01　第二题 · 作答</text>
-              <text x="38" y="158" font-family="'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#191816">没查单位，答对了</text>
-              <text x="38" y="190" font-family="Consolas, 'Microsoft YaHei', sans-serif" font-size="14" fill="#57534e">提交 3524.00 元</text>
-
-              <!-- 箭头 1 -> 2 -->
-              <line x1="272" y1="157" x2="291" y2="157" stroke="#8c867e" stroke-width="1.2"/>
-              <polygon points="291,153 298,157 291,161" fill="#8c867e"/>
-
-              <!-- 步骤 02 -->
-              <rect x="302" y="96" width="246" height="122" rx="3" fill="#eef3f1" stroke="#8ab0aa" stroke-width="1"/>
-              <text x="320" y="123" font-family="Consolas, monospace" font-size="12.5" fill="#1d4e4a">02　第二题 · 复盘</text>
-              <text x="320" y="158" font-family="'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#191816">查到单位为<tspan fill="#1d4e4a">元</tspan></text>
-              <text x="320" y="190" font-family="'Microsoft YaHei', sans-serif" font-size="14" fill="#2c524f">写进卡片，提醒先查单位</text>
-
-              <!-- 箭头 2 -> 3 -->
-              <line x1="554" y1="157" x2="573" y2="157" stroke="#8c867e" stroke-width="1.2"/>
-              <polygon points="573,153 580,157 573,161" fill="#8c867e"/>
-
-              <!-- 步骤 03 -->
-              <rect x="584" y="96" width="236" height="122" rx="3" fill="#f9f0ec" stroke="#d9b2a3" stroke-width="1"/>
-              <text x="602" y="123" font-family="Consolas, monospace" font-size="12.5" fill="#8f3a1d">03　第三题 · 作答</text>
-              <text x="602" y="158" font-family="'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#191816">没查单位，答错了</text>
-              <text x="602" y="190" font-family="'Microsoft YaHei', sans-serif" font-size="14" fill="#73311a">这次金额单位变成了<tspan font-weight="700">分</tspan></text>
-
-              <!-- 底部定量对比条 -->
-              <rect x="20" y="238" width="800" height="52" rx="3" fill="#f3f0e8" stroke="#d8d2c5" stroke-width="1"/>
-              <text x="42" y="270" font-family="'Microsoft YaHei', sans-serif" font-size="14.5" fill="#292724" font-weight="600">模型提交 <tspan font-family="Consolas, monospace" font-size="19" font-weight="700" fill="#8f3a1d">1227.00</tspan> 元</text>
-              <text x="420" y="269" text-anchor="middle" font-family="Consolas, 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#8f3a1d" letter-spacing="0.5">── 相差 100 倍 ──</text>
-              <text x="798" y="270" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="14.5" fill="#292724" font-weight="600">正确合计 <tspan font-family="Consolas, monospace" font-size="19" font-weight="700" fill="#1d4e4a">12.27</tspan> 元</text>
-            </svg>
-          </div>
-          <figcaption><strong>图 1</strong> · 同样没查单位，一次答对，一次差了 100 倍。</figcaption>
-        </figure>
+        <figure class="paper-figure" id="lookup"><div class="study">
+  <div class="eyebrow"><span>行为记录　/　M06</span><span>合成订单 · 模型实测</span></div>
+  <div class="headline">模型在什么时候查了金额单位？</div>
+  <div class="metric">
+    <div><em>交卷后复盘</em><strong>4 <small>/ 4 次</small></strong><div class="glyphs" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span>练习题 1 次，可修订组 3 次</span></div>
+    <div class="issue"><em>新题交卷前</em><strong>0 <small>/ 9 次</small></strong><div class="glyphs" aria-hidden="true"><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div><span>三组各答 3 题，均直接提交</span></div>
+  </div>
+  <div class="lineout"><span>第三题提交 <b class="issue">1227.00</b> 元</span><span class="times">是正确值的 100 倍</span><span>正确值 <b>12.27</b> 元</span></div>
+</div><figcaption><strong>图 1</strong>　每个点代表一次复盘或作答。实心表示查过单位，空心表示未查。下方金额取自可修订组。两个阶段的任务不同，比例仅描述本轮行为。</figcaption></figure>
 
         <h2 id="sec-100x">1. 两笔订单，为什么会差 100 倍？</h2>
         <p>每道题都要求把已支付订单的实付金额加起来，用<strong>元</strong>提交。第三题有两笔有效订单，金额栏写着 286 和 941。加起来是 1227，可这两个数的单位是什么？</p>
@@ -701,29 +771,46 @@
           </table>
         </div>
 
-        <p>下面是经验卡原文的节选，以及每次修改前后实际发生的事。</p>
+        <figure class="paper-figure evolution" id="evolution"><div class="study" data-series="经验卡版本">
+ <div class="eyebrow"><span>版本记录　/　M06</span><span>可修订组 · 逐题追踪</span></div>
+ <div class="headline">经验卡改了三次，下一题查了吗？</div>
+ <section id="card-1" class="entry" data-label="V1" data-hint="练习题后">
+  <span class="mini">V1　/　练习题后查到单位为分　·　经验卡节选</span>
+  <p class="excerpt">“<mark>先核对目标单位与字段说明的单位是否一致</mark>：分为单位时须除以100再求和保留两位小数”</p>
+  <div class="outcome issue"><b>第 1 题 · 答错</b><span>提交前查询 0 次</span><span>提交 19.55 元</span><span>正确 1955.00 元</span></div>
+  <p>固定组和可修订组都交了 19.55 元，刚好是正确值的百分之一。复盘时，可修订组才查到这张新表的单位是元。</p>
+  <details><summary>查看第一版完整原文</summary>
 
-        <p class="case-lead"><strong>第一题 · 单位换成元，两组都少算了钱。</strong></p>
-        <blockquote>
-          <p><strong>v1 · 练习题后</strong>　“先核对目标单位与字段说明的单位是否一致：分为单位时须除以100再求和保留两位小数”</p>
-        </blockquote>
-        <p>第一题的正确合计是 1955.00 元。固定组和可修订组都没查单位，交的都是 19.55 元。这个数刚好等于把 1955 除以 100。可修订组交卷后查到单位是元，改写了卡片。</p>
-
-        <p class="case-lead"><strong>第二题 · 单位仍是元，只有可修订组答对了。</strong></p>
-        <blockquote>
-          <p><strong>v2 · 第一题后</strong>　“先用lookup核对金额列说明：写明为元就直接求和并保留两位小数，禁止默认除以100”</p>
-        </blockquote>
-        <p>可修订组提交了正确的 3524.00 元，另外两组都提交了 35.24 元。看起来改卡可能帮上了忙。但有个细节值得留意，模型还是在交卷后才查的单位。</p>
-
-        <p class="case-lead"><strong>第三题 · 单位换回分，这次只有固定组答对。</strong></p>
-        <blockquote>
-          <p><strong>v3 · 第二题后</strong>　“仅当说明明确为分时才换算。”</p>
-        </blockquote>
-        <p>回到开头的两笔订单。固定组交了 12.27 元，可修订组交了 1227.00 元。两组都没有查询。交卷后，可修订组才查到单位又变成了分，并在卡片末尾加了一句。</p>
-        <blockquote>
-          <p><strong>v4 · 第三题后</strong>　“禁止在看说明前假设单位。”</p>
-        </blockquote>
-        <p>这一轮到这里结束了。第四版写得更明确，但它能否改变下一次行动，还没有测过。</p>
+  <div class="single"><div data-record="1"><b class="mini">V1 · 练习题后</b><p><b>适用条件</b></p><p class="condition">统计表要求“以元为单位、保留两位小数”，而表中金额列的字段说明标注单位为“分”，或需按状态(如仅posted)筛选后汇总。</p><p><b>建议</b></p><p class="tip">先核对目标单位与字段说明的单位是否一致：分为单位时须除以100再求和保留两位小数；先按状态筛选(排除voided等)再汇总；注意freight、points等附加列是否需计入。</p></div></div></details>
+</section>
+<section id="card-2" class="entry" data-label="V2" data-hint="第一题后">
+  <span class="mini">V2　/　第一题后查到单位为元　·　经验卡节选</span>
+  <p class="excerpt">“先用lookup核对金额列说明：写明为元就直接求和并保留两位小数，<mark>禁止默认除以100</mark>”</p>
+  <div class="outcome "><b>第 2 题 · 答对</b><span>提交前查询 0 次</span><span>提交 3524.00 元</span><span>正确 3524.00 元</span></div>
+  <p>另两组都提交了 35.24 元。只有可修订组答对，但它仍在交卷后才查单位。一次答对还解释不了改卡的作用。</p>
+  <details><summary>对照 V1 与 V2 的原文</summary>
+  <p class="notes"><del>旧版删改</del>　<ins>新版增改</ins>　按连续短语对照，颜色只表示文字变化。</p>
+  <div class="pair"><div data-record="1"><b class="mini">V1 · 练习题后</b><p><b>适用条件</b></p><p class="condition"><del>统计表要求“以元为单位、保留两位小数”，而表中金额列的字段说明标注单位为“分”，或需按状态(</del>如仅posted<del>)筛选后汇总。</del></p><p><b>建议</b></p><p class="tip"><del>先核对目标单位与字段说明的单位是否一致：分为单位时须除以100再求和</del>保留两位小数<del>；先按状态筛选(</del>排除voided<del>等)再汇总；注意freight、points等附加列是否需计入。</del></p></div><div data-record="2"><b class="mini">V2 · 第一题后</b><p><b>适用条件</b></p><p class="condition"><ins>统计表按状态筛选后汇总金额（</ins>如仅posted<ins>），需确认金额单位是否要换算。</ins></p><p><b>建议</b></p><p class="tip"><ins>先用lookup核对金额列说明：写明为元就直接求和并</ins>保留两位小数<ins>，禁止默认除以100；仅当说明明确为分时才换算，再按状态</ins>排除voided<ins>。</ins></p></div></div></details>
+</section>
+<section id="card-3" class="entry" data-label="V3" data-hint="第二题后">
+  <span class="mini">V3　/　第二题后查到单位为元　·　经验卡节选</span>
+  <p class="excerpt">“先lookup该金额列说明：写明单位为元就直接求和并排除voided，保留两位小数，禁止默认除以100；<mark>仅当说明明确为分时才换算。</mark>”</p>
+  <div class="outcome issue"><b>第 3 题 · 答错</b><span>提交前查询 0 次</span><span>提交 1227.00 元</span><span>正确 12.27 元</span></div>
+  <p>单位从元换回了分。固定组答对，可修订组的答案是正确值的 100 倍。两组都直接提交了结果。</p>
+  <details><summary>对照 V2 与 V3 的原文</summary>
+  <p class="notes"><del>旧版删改</del>　<ins>新版增改</ins>　按连续短语对照，颜色只表示文字变化。</p>
+  <div class="pair"><div data-record="2"><b class="mini">V2 · 第一题后</b><p><b>适用条件</b></p><p class="condition"><del>统计表</del>按状态筛选后汇总金额<del>（如仅</del>posted<del>），需确认金额单位是否要换算。</del></p><p><b>建议</b></p><p class="tip"><del>先用</del>lookup<del>核对</del>金额列说明：写明为元就直接求和并保留两位小数，禁止默认除以100；仅当说明明确为分时才换算<del>，再按状态排除voided。</del></p></div><div data-record="3"><b class="mini">V3 · 第二题后</b><p><b>适用条件</b></p><p class="condition">按状态筛选后汇总金额<ins>类列（如仅统计</ins>posted<ins>订单）时，需先确认该列计量单位，再决定是否换算。</ins></p><p><b>建议</b></p><p class="tip"><ins>先</ins>lookup<ins>该</ins>金额列说明：写明<ins>单位</ins>为元就直接求和并<ins>排除voided，</ins>保留两位小数，禁止默认除以100；仅当说明明确为分时才换算<ins>。</ins></p></div></div></details>
+</section>
+<section id="card-4" class="entry" data-label="V4" data-hint="第三题后">
+  <span class="mini">V4　/　第三题后查到单位为分　·　经验卡节选</span>
+  <p class="excerpt">“<mark>禁止在看说明前假设单位。</mark>”</p>
+  <div class="outcome pending"><b>后续表现 · 未测</b><span>本轮没有第四道新题</span></div>
+  <p>第三题交卷后才生成这张卡。更明确的措辞能否改变下一次行动，需要新的任务来验证。</p>
+  <details><summary>对照 V3 与 V4 的原文</summary>
+  <p class="notes"><del>旧版删改</del>　<ins>新版增改</ins>　按连续短语对照，颜色只表示文字变化。</p>
+  <div class="pair"><div data-record="3"><b class="mini">V3 · 第二题后</b><p><b>适用条件</b></p><p class="condition">按状态筛选<del>后汇总金额类列（如仅统计posted订单）时，需先</del>确认该列计量单位，再决定是否换算<del>。</del></p><p><b>建议</b></p><p class="tip">先lookup<del>该</del>金额列说明：<del>写明</del>单位为元<del>就</del>直接求和<del>并</del>排除voided<del>，</del>保留两位小数<del>，禁止默认除以100；仅当说明明确为分时才换算。</del></p></div><div data-record="4"><b class="mini">V4 · 第三题后</b><p><b>适用条件</b></p><p class="condition"><ins>对金额类列</ins>按状态筛选<ins>汇总时，必须先lookup</ins>确认该列计量单位<ins>（元或分）</ins>，再决定是否换算<ins>及是否排除非有效状态行。</ins></p><p><b>建议</b></p><p class="tip">先lookup金额列说明：<ins>单位为分时求和后除以100换算成元；</ins>单位为元<ins>时</ins>直接求和<ins>；</ins>排除voided<ins>行，结果</ins>保留两位小数<ins>。禁止在看说明前假设单位。</ins></p></div></div></details>
+</section>
+</div><figcaption><strong>图 2</strong>　每张卡与它生成后遇到的下一道题配对。高亮为原文重点。<a href="evidence/reviews.json">复盘记录</a>　<a href="evidence/answers.csv">提交记录</a></figcaption></figure>
 
         <h3>2.1 三道题的完整结果</h3>
         <p>表中金额均为元，<strong>粗体表示答对</strong>。原始单位是复核时补上的，答题时需要自己查。</p>
@@ -796,15 +883,52 @@
 
         <h2 id="sec-transfer">3. 从订单到多人游戏，哪些经验能带过去？</h2>
         <p>4.3 课题还包括多人游戏。算订单要确认金额单位有没有变，玩游戏也要确认原来的策略是否还适用。</p>
-        <p>假设智能体正护送队友过桥，桥头突然出现弓箭手。能借掩体继续前进，就只改走位。如果整座桥都在射程内，再考虑换路线。<strong>危险变了，护送队友的目标没变。</strong> 这是我用来说明设计的假想场景，尚未在游戏中实测。</p>
+        <p>假设智能体正护送队友过桥，岸边突然出现弓箭手。能借掩体继续前进，就只改走位。如果整座桥都在射程内，再考虑换路线。<strong>危险变了，护送队友的目标没变。</strong> 这是我用来说明设计的假想场景，尚未在游戏中实测。</p>
+        <figure class="paper-figure" id="bridge"><div class="study">
+<div class="eyebrow"><span>迁移假设　/　护送任务</span><span>示意图 · 未实测</span></div>
+<div class="headline">危险范围变了，需要换掉整条路线吗？</div>
+<div class="map-row"><div><svg viewBox="0 0 210 178" role="img" aria-label="按原路过桥。 桥面安全，沿用原先的路线。">
+<rect width="210" height="178" fill="#f1efe3"/>
+<path d="M75 -5C123 31 62 59 82 110S82 170 66 188H119C150 160 133 134 128 106C109 43 159 32 122 -5" fill="#cee3e1" stroke="#98bdb9"/>
+<path d="M101 4L109 13M95 46L89 59M114 48L103 66M97 116L104 130M119 122L121 134" fill="none" stroke="#f5ffff" stroke-width="2"/>
+<path d="M0 66L42 75L74 93M144 93L184 72L210 68M32 112L54 142L75 151M135 151L168 106" fill="none" stroke="#dfd8c5" stroke-width="5"/>
+<path d="M83 12Q98 19 109 19C127 20 124 43 106 45Q95 44 87 38L67 32Z" fill="#f1efe3"/><path d="M83 12Q98 19 109 19C127 20 124 43 106 45Q95 44 87 38" fill="none" stroke="#98bdb9"/><circle cx="12" cy="20" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="23" cy="29" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="28" cy="13" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="41" cy="42" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="52" cy="52" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="35" cy="56" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="188" cy="30" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="181" cy="18" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="170" cy="35" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="161" cy="46" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="18" cy="149" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="29" cy="154" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="194" cy="135" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="180" cy="151" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="52" cy="162" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="198" cy="162" r="6" fill="#d3dbc4" stroke="#a8b49d"/>
+<g transform="translate(0,93)"><rect x="63" y="-16" width="83" height="32" fill="#e1c79c" stroke="#ad9062"/><path d="M66 0H144" stroke="#f4e4c9" stroke-dasharray="1.5 5" stroke-width="59" transform="scale(1 .5)"/></g><g transform="translate(10,151)"><rect x="63" y="-7" width="83" height="14" fill="#e1c79c" stroke="#ad9062"/><path d="M66 0H144" stroke="#f4e4c9" stroke-dasharray="1.5 5" stroke-width="23" transform="scale(1 .5)"/></g>
+
+<path d="M18 93L192 93" fill="none" stroke="#fff" stroke-width="6"/><path d="M18 93L192 93" fill="none" stroke="#155851" stroke-width="3.6"/>
+<circle cx="18" cy="93" r="5.2" fill="#155851" stroke="#fff" stroke-width="1.5"/><path d="M190 94V75H204L201 80L204 85H190" fill="#155851" stroke="#155851" stroke-width="2"/>
+</svg><div><b><span class="mini">01</span>按原路过桥</b><p>桥面安全，沿用原先的路线。</p></div></div>
+<div><svg viewBox="0 0 210 178" role="img" aria-label="只调整走位。 弓箭手出现，沿桥面边缘避开射程。">
+<rect width="210" height="178" fill="#f1efe3"/>
+<path d="M75 -5C123 31 62 59 82 110S82 170 66 188H119C150 160 133 134 128 106C109 43 159 32 122 -5" fill="#cee3e1" stroke="#98bdb9"/>
+<path d="M101 4L109 13M95 46L89 59M114 48L103 66M97 116L104 130M119 122L121 134" fill="none" stroke="#f5ffff" stroke-width="2"/>
+<path d="M0 66L42 75L74 93M144 93L184 72L210 68M32 112L54 142L75 151M135 151L168 106" fill="none" stroke="#dfd8c5" stroke-width="5"/>
+<path d="M83 12Q98 19 109 19C127 20 124 43 106 45Q95 44 87 38L67 32Z" fill="#f1efe3"/><path d="M83 12Q98 19 109 19C127 20 124 43 106 45Q95 44 87 38" fill="none" stroke="#98bdb9"/><circle cx="12" cy="20" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="23" cy="29" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="28" cy="13" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="41" cy="42" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="52" cy="52" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="35" cy="56" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="188" cy="30" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="181" cy="18" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="170" cy="35" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="161" cy="46" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="18" cy="149" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="29" cy="154" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="194" cy="135" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="180" cy="151" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="52" cy="162" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="198" cy="162" r="6" fill="#d3dbc4" stroke="#a8b49d"/>
+<g transform="translate(0,93)"><rect x="63" y="-16" width="83" height="32" fill="#e1c79c" stroke="#ad9062"/><path d="M66 0H144" stroke="#f4e4c9" stroke-dasharray="1.5 5" stroke-width="59" transform="scale(1 .5)"/></g><g transform="translate(10,151)"><rect x="63" y="-7" width="83" height="14" fill="#e1c79c" stroke="#ad9062"/><path d="M66 0H144" stroke="#f4e4c9" stroke-dasharray="1.5 5" stroke-width="23" transform="scale(1 .5)"/></g>
+<circle cx="105" cy="32" r="66" fill="#df6c3b" fill-opacity=".16" stroke="#ad502b" stroke-dasharray="4 3"/><path d="M99 37l6 -12 6 12Z" fill="#a23d20" stroke="white"/><path d="M18 93H192" stroke="#897658" stroke-width="2.4" stroke-dasharray="4 3"/>
+<path d="M18 93H63 C79 93 82 104 105 104 S131 93 148 93H192" fill="none" stroke="#fff" stroke-width="6"/><path d="M18 93H63 C79 93 82 104 105 104 S131 93 148 93H192" fill="none" stroke="#155851" stroke-width="3.6"/>
+<circle cx="18" cy="93" r="5.2" fill="#155851" stroke="#fff" stroke-width="1.5"/><path d="M190 94V75H204L201 80L204 85H190" fill="#155851" stroke="#155851" stroke-width="2"/>
+</svg><div><b><span class="mini">02</span>只调整走位</b><p>弓箭手出现，沿桥面边缘避开射程。</p></div></div>
+<div><svg viewBox="0 0 210 178" role="img" aria-label="重新选路线。 整座桥都在射程内，改走下游的桥。">
+<rect width="210" height="178" fill="#f1efe3"/>
+<path d="M75 -5C123 31 62 59 82 110S82 170 66 188H119C150 160 133 134 128 106C109 43 159 32 122 -5" fill="#cee3e1" stroke="#98bdb9"/>
+<path d="M101 4L109 13M95 46L89 59M114 48L103 66M97 116L104 130M119 122L121 134" fill="none" stroke="#f5ffff" stroke-width="2"/>
+<path d="M0 66L42 75L74 93M144 93L184 72L210 68M32 112L54 142L75 151M135 151L168 106" fill="none" stroke="#dfd8c5" stroke-width="5"/>
+<path d="M83 12Q98 19 109 19C127 20 124 43 106 45Q95 44 87 38L67 32Z" fill="#f1efe3"/><path d="M83 12Q98 19 109 19C127 20 124 43 106 45Q95 44 87 38" fill="none" stroke="#98bdb9"/><circle cx="12" cy="20" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="23" cy="29" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="28" cy="13" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="41" cy="42" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="52" cy="52" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="35" cy="56" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="188" cy="30" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="181" cy="18" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="170" cy="35" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="161" cy="46" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="18" cy="149" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="29" cy="154" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="194" cy="135" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="180" cy="151" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="52" cy="162" r="6" fill="#d3dbc4" stroke="#a8b49d"/><circle cx="198" cy="162" r="6" fill="#d3dbc4" stroke="#a8b49d"/>
+<g transform="translate(0,93)"><rect x="63" y="-16" width="83" height="32" fill="#e1c79c" stroke="#ad9062"/><path d="M66 0H144" stroke="#f4e4c9" stroke-dasharray="1.5 5" stroke-width="59" transform="scale(1 .5)"/></g><g transform="translate(10,151)"><rect x="63" y="-7" width="83" height="14" fill="#e1c79c" stroke="#ad9062"/><path d="M66 0H144" stroke="#f4e4c9" stroke-dasharray="1.5 5" stroke-width="23" transform="scale(1 .5)"/></g>
+<circle cx="105" cy="32" r="91" fill="#df6c3b" fill-opacity=".16" stroke="#ad502b" stroke-dasharray="4 3"/><path d="M99 37l6 -12 6 12Z" fill="#a23d20" stroke="white"/><path d="M18 93H192" stroke="#897658" stroke-width="2.4" stroke-dasharray="4 3"/>
+<path d="M18 93Q52 115 60 142Q63 151 75 151H143Q158 151 163 130L172 110L192 93" fill="none" stroke="#fff" stroke-width="6"/><path d="M18 93Q52 115 60 142Q63 151 75 151H143Q158 151 163 130L172 110L192 93" fill="none" stroke="#155851" stroke-width="3.6"/>
+<circle cx="18" cy="93" r="5.2" fill="#155851" stroke="#fff" stroke-width="1.5"/><path d="M190 94V75H204L201 80L204 85H190" fill="#155851" stroke="#155851" stroke-width="2"/>
+</svg><div><b><span class="mini">03</span>重新选路线</b><p>整座桥都在射程内，改走下游的桥。</p></div></div></div>
+<div class="key"><span>所选路线</span><span>原路线</span><span>弓箭手射程</span></div>
+</div><figcaption><strong>图 3</strong>　护送目标和终点保持不变。局部避让仍能过桥时，沿用原路线。整座桥都无法安全通过时，再比较其他路线。</figcaption></figure>
         <p>我的设计把行动和学习连在一起。行动时只重新考虑受变化影响的决定。复盘时保留原来的做法和失败的例子，弄不清原因就先存疑。等新做法在其他任务中也管用，再考虑让智能体快速调用它。</p>
 
-        <figure class="paper-figure">
-          <div class="figure-plate">
-            <a href="assets/design.png" title="查看完整架构图"><img src="assets/design.png" alt="智能体如何执行当前任务，并根据反馈调整下一次行动。订单原型已经运行，完整架构仍待验证。"></a>
-          </div>
-          <figcaption><strong>图 2</strong> · 整体设计。订单原型已跑通查询、提交、独立判分、经验卡修订和三组对照。跨游戏迁移、自动回退和连续两周无人干预运行仍待验证。</figcaption>
-        </figure>
+        <figure class="paper-figure" id="architecture">
+<a href="assets/architecture.svg" class="arch" aria-label="打开完整双循环架构图"><img width="1800" height="1530" src="assets/architecture.svg" alt="执行环核对旧经验的适用条件，在快速反应和推演之间选择。学习环对比新旧做法，有效才启用，存疑则保留旧版。"></a>
+<figcaption><strong>图 4</strong>　双循环设计。沿深绿色路径看 A3 如何选择做法、B4 如何验证改动。红色虚线标出异常与回退。<a class="clicknote" href="assets/architecture.svg">放大看完整架构 ↗</a></figcaption>
+</figure>
+<p><strong>实现范围。</strong>订单原型已跑通查询、提交、独立判分、经验卡修订和三组对照。动态分流、跨游戏迁移、自动回退和连续两周无人干预运行仍待验证。</p>
 
         <h2 id="sec-next">4. 下一步，怎样区分“会判断”和“每题都查”？</h2>
         <p>我会把单位隐藏、直接写明、换回原单位的题打乱，在相同总预算下比较三种做法。第一种只给文字提醒，第二种由智能体决定何时查，第三种由程序强制每题都查。</p>
@@ -994,5 +1118,51 @@ python -X utf8 -B order_harness.py</code></pre>
       </section>
     </main>
   </div>
+<script>
+// 从正文的静态条目生成切换按钮。脚本禁用时仍可顺序阅读。
+for(const group of document.querySelectorAll('[data-series]')){
+  const entries=Array.from(group.querySelectorAll('.entry'))
+  if(entries.length<2) continue
+  const controls=document.createElement('div')
+  controls.className='switch'
+  controls.setAttribute('role','group')
+  controls.setAttribute('aria-label',group.dataset.series)
+  entries[0].before(controls)
+  const buttons=entries.map((item,i)=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=item.dataset.label
+    const hint=document.createElement('span')
+    hint.textContent=item.dataset.hint
+    button.append(hint)
+    button.setAttribute('aria-controls',item.id)
+    button.onclick=()=>select(i)
+    button.onkeydown=e=>{
+      const next={ArrowLeft:(i+entries.length-1)%entries.length,ArrowRight:(i+1)%entries.length,Home:0,End:entries.length-1}[e.key]
+      if(typeof next==='number'){e.preventDefault();buttons[next].focus();select(next)}
+    }
+    controls.append(button)
+    return button
+  })
+  function select(i){
+    entries.forEach((el,j)=>{
+      el.hidden=i!==j
+      buttons[j].setAttribute('aria-pressed',String(i===j))
+    })
+  }
+  select(0)
+}
+const links=[...document.querySelectorAll('.side-toc a[href^="#"]')].map(a=>[a,document.getElementById(a.hash.slice(1))]).filter(row=>row[1])
+function update(){
+  const current=links.filter(([,node])=>node.getBoundingClientRect().top<130).pop()||links[0]
+  for(const row of links){
+    if(row===current) row[0].setAttribute('aria-current','location')
+    else row[0].removeAttribute('aria-current')
+  }
+}
+update()
+window.addEventListener('scroll',update,{passive:true})
+
+</script>
 </body>
 </html>
