@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="同一模型，三种记忆策略。用订单实验追踪智能体如何修订经验，以及在条件变化时是否主动查证。">
+  <title>Adaptive Agent Harness · 研究简报</title>
+  <style>
+    :root {
+      --paper: #fbfaf7;
+      --paper-inset: #f3f0e8;
+      --paper-plate: #ffffff;
+      --ink: #191816;
+      --ink-body: #292724;
+      --ink-muted: #68635c;
+      --ink-faint: #8c867e;
+      --rule-heavy: #1f1e1b;
+      --rule-mid: #78726a;
+      --rule-light: #e2ddd2;
+      --accent: #1d4e4a;
+      --accent-soft: #eef3f1;
+      --warn: #8f3a1d;
+      --warn-soft: #f9f0ec;
+      --serif: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+      --sans: "Inter", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Mono", Consolas, "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink-body);
+      font: 16px/1.82 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* 顶部导航（打印时自动隐藏） */
+    .site-strip {
+      border-bottom: 1px solid var(--rule-light);
+      background: var(--paper-inset);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      padding: 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      letter-spacing: 0.02em;
+    }
+    .site-strip nav a {
+      color: var(--ink-body);
+      text-decoration: none;
+      margin-left: 18px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms ease;
+    }
+    .site-strip nav a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* 论文主版心：左侧安静目录 + 右侧单栏论文 */
+    .page-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 56px 32px 96px;
+      display: grid;
+      grid-template-columns: 200px minmax(0, 720px);
+      column-gap: 64px;
+      justify-content: center;
+      align-items: start;
+    }
+
+    /* 左侧悬浮学术目录 */
+    .side-toc {
+      position: sticky;
+      top: 36px;
+      padding-top: 6px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+    }
+    .side-toc-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-faint);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--rule-light);
+    }
+    .side-toc ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .side-toc li {
+      margin: 7px 0;
+    }
+    .side-toc li.toc-part {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule-light);
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--ink-faint);
+    }
+    .side-toc a {
+      color: var(--ink-muted);
+      text-decoration: none;
+      display: block;
+      transition: color 160ms ease, transform 160ms ease;
+    }
+    .side-toc a:hover {
+      color: var(--ink);
+    }
+
+    /* 论文头部（Distill / Transformer Circuits 风格） */
+    .paper-header {
+      margin-bottom: 36px;
+    }
+    .paper-rubric {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .paper-title {
+      font-family: var(--serif);
+      font-size: 36px;
+      line-height: 1.22;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+    .paper-subtitle {
+      font-family: var(--serif);
+      font-size: 20px;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--ink-body);
+      margin: 0 0 24px;
+    }
+
+    /* 论文元信息双线栏 */
+    .paper-meta {
+      border-top: 1.5px solid var(--rule-heavy);
+      border-bottom: 1px solid var(--rule-light);
+      padding: 14px 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .meta-item span {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 3px;
+    }
+    .meta-item strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .paper-links {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule-light);
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .paper-links a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(29, 78, 74, 0.3);
+      padding-bottom: 1px;
+    }
+    .paper-links a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    /* 摘要区块（Abstract） */
+    .paper-abstract {
+      margin: 28px 0 36px;
+      padding: 20px 26px;
+      background: var(--paper-inset);
+      border-top: 1px solid var(--rule-light);
+      border-bottom: 1px solid var(--rule-light);
+      font-size: 15px;
+      line-height: 1.78;
+    }
+    .paper-abstract-title {
+      font-family: var(--serif);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      margin: 0 0 8px;
+    }
+    .paper-abstract p {
+      margin: 8px 0;
+    }
+    .paper-abstract p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 正文章节与排版 */
+    section.paper-part + section.paper-part {
+      margin-top: 64px;
+      padding-top: 44px;
+      border-top: 1.5px solid var(--rule-heavy);
+    }
+    .part-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 6px;
+    }
+    .part-title {
+      font-family: var(--serif);
+      font-size: 26px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+    .part-nav {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 24px;
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: 21px;
+      line-height: 1.38;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 42px 0 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule-light);
+      counter-increment: sec;
+    }
+    h3 {
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.45;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 28px 0 10px;
+    }
+
+    p { margin: 13px 0; }
+    ul { padding-left: 22px; margin: 12px 0 16px; }
+    li { margin: 6px 0; }
+
+    a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-color: rgba(29, 78, 74, 0.35);
+      text-underline-offset: 3px;
+      transition: text-decoration-color 150ms ease;
+    }
+    a:hover {
+      text-decoration-color: var(--accent);
+    }
+
+    strong {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    /* 经验卡摘录样式（克制的学术引文牌） */
+    .case-lead {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      font-size: 15.5px;
+    }
+    blockquote {
+      margin: 10px 0 16px;
+      padding: 11px 18px;
+      border-left: 2.5px solid var(--accent);
+      background: var(--paper-inset);
+      color: var(--ink-body);
+      font-size: 14.5px;
+      line-height: 1.72;
+    }
+    blockquote p { margin: 0; }
+    blockquote strong {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    /* 标准学术三线表（Booktabs：顶底粗线、表头细线、无竖线、无斑马纹） */
+    .table-wrap {
+      margin: 22px 0 26px;
+      overflow-x: auto;
+    }
+    .table-caption {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+      line-height: 1.55;
+    }
+    .table-caption strong {
+      font-family: var(--serif);
+      color: var(--ink);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+    }
+    thead tr {
+      border-top: 1.5px solid var(--rule-heavy);
+      border-bottom: 1px solid var(--rule-mid);
+    }
+    tbody tr:last-child {
+      border-bottom: 1.5px solid var(--rule-heavy);
+    }
+    tbody tr.summary-row {
+      border-top: 1px solid var(--rule-light);
+      font-weight: 600;
+    }
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      vertical-align: top;
+      border: none;
+    }
+    th {
+      font-weight: 650;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    th[align="right"], td[align="right"] {
+      text-align: right;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+    td.score-hit strong {
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    /* 学术插图框与图注（Figure） */
+    figure.paper-figure {
+      margin: 26px 0 30px;
+    }
+    .figure-plate {
+      background: var(--paper-plate);
+      border: 1px solid var(--rule-light);
+      padding: 20px 22px;
+    }
+    .figure-plate img, .figure-plate svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    figcaption {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.62;
+      color: var(--ink-muted);
+    }
+    figcaption strong {
+      font-family: var(--serif);
+      color: var(--ink);
+    }
+
+    /* 代码与附录核验块 */
+    code, pre {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      line-height: 1.65;
+    }
+    p code, li code, td code {
+      background: var(--paper-inset);
+      color: var(--ink);
+      padding: 1.5px 5px;
+      border: 1px solid var(--rule-light);
+      border-radius: 3px;
+      font-size: 0.88em;
+    }
+    pre {
+      margin: 14px 0 18px;
+      padding: 14px 18px;
+      background: var(--paper-plate);
+      border: 1px solid var(--rule-light);
+      border-left: 2.5px solid var(--rule-mid);
+      overflow-x: auto;
+      color: var(--ink-body);
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    details.doctest-fold {
+      margin: 14px 0 20px;
+      border: 1px solid var(--rule-light);
+      background: var(--paper-plate);
+    }
+    details.doctest-fold summary {
+      cursor: pointer;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-family: var(--mono);
+      color: var(--ink-muted);
+      background: var(--paper-inset);
+      user-select: none;
+    }
+    details.doctest-fold summary:hover {
+      color: var(--ink);
+    }
+    details.doctest-fold pre {
+      margin: 0;
+      border: none;
+      border-top: 1px solid var(--rule-light);
+    }
+
+    @media (max-width: 980px) {
+      .page-shell {
+        grid-template-columns: minmax(0, 720px);
+        padding: 36px 20px 72px;
+      }
+      .side-toc { display: none; }
+    }
+    @media (max-width: 640px) {
+      .paper-title { font-size: 28px; }
+      .paper-subtitle { font-size: 17px; }
+      .paper-meta { grid-template-columns: 1fr; gap: 10px; }
+      .paper-abstract { padding: 16px 18px; }
+      .figure-plate { padding: 12px; }
+      th, td { padding: 6px 8px; font-size: 13px; }
+    }
+    @media print {
+      body { background: #ffffff; font-size: 11pt; }
+      .site-strip, .side-toc, .part-nav { display: none; }
+      .page-shell { display: block; max-width: 100%; padding: 0; }
+      details.doctest-fold { border: none; }
+      details.doctest-fold pre { display: block; }
+    }
+    main, .paper-part { min-width: 0; }
+    .site-strip .repo { color: var(--accent); font-weight: 650; text-decoration: none; }
+    .site-strip nav { display: flex; gap: 18px; }
+    .site-strip nav a { margin-left: 0; }
+    .mobile-steps, .results-compact { display: none; }
+    .paper-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+    .paper-links a { white-space: nowrap; }
+    .figure-plate a { display: block; }
+    .table-wrap code, p code, li code { overflow-wrap: anywhere; }
+    .side-toc { max-height: calc(100vh - 58px); overflow-y: auto; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media screen and (max-width: 680px) {
+      .site-strip { padding: 0 16px; font-size: 13px; letter-spacing: 0; }
+      .site-strip nav { gap: 16px; }
+      .site-strip a, .site-strip nav a { line-height: 44px; padding: 0; }
+      body { overflow-wrap: anywhere; }
+      .page-shell { padding: 24px 18px 64px; }
+      .paper-rubric { letter-spacing: .055em; font-size: 11px; margin-bottom: 8px; }
+      @media (max-width: 460px) { .paper-subtitle span { display: block; } }
+      .paper-title { font-size: clamp(24px,7.2vw,31px); margin-bottom: 9px; }
+      .paper-subtitle { font-size: 17px; margin-bottom: 16px; text-wrap: balance; }
+      .paper-header { margin-bottom: 18px; }
+      .paper-meta { grid-template-columns: 1fr; gap: 4px; padding: 10px 0; font-size: 12.5px; }
+      .meta-item { display: grid; grid-template-columns: 4.7em 1fr; align-items: baseline; }
+      .meta-item span { font: inherit; letter-spacing: 0; margin: 0; color: var(--ink-muted); }
+      .meta-item i { display: none; }
+      .meta-item code { font-size: 12px; }
+      .paper-links { gap: 3px 14px; padding: 9px 0; font-size: 13px; }
+      .paper-links .extension { display: none; }
+      .paper-abstract { padding: 15px 16px; margin: 18px 0 24px; }
+      .paper-abstract p { margin: 6px 0; }
+      .paper-figure .figure-plate { padding: 8px; }
+      .paper-figure .steps { padding: 14px; }
+      .figure-plate svg { display: none; }
+      .mobile-steps { display: block; }
+      .mobile-steps h3 { font-size: 16px; margin: 0 0 10px; line-height: 1.5; }
+      .mobile-steps ol { list-style: none; padding: 0; margin: 0; }
+      .mobile-steps li { display: grid; grid-template-columns: 5em 1fr; gap: 10px; margin: 0; padding: 10px 0; font-size: 14px; line-height: 1.6; border-top: 1px solid var(--rule-light); }
+      .mobile-steps li span { font-size: 13px; font-weight: 600; color: var(--accent); }
+      .mobile-steps li:last-child b { color: var(--warn); }
+      .mobile-steps p { font-size: 14px; padding: 8px; background: var(--paper-inset); margin: 2px 0 0; text-align: center; font-variant-numeric: tabular-nums; }
+      h2 { font-size: 21px; line-height: 1.5; text-wrap: pretty; }
+      .table-wrap table { font-size: 14px; }
+      .table-wrap th, .table-wrap td { padding: 8px 5px; white-space: normal; }
+      .table-wrap th { line-height: 1.5; }
+      .table-wrap .results-wide { display: none; }
+      .results-compact { display: block; }
+      .results-compact table { table-layout: fixed; }
+      .results-compact th, .results-compact td { font-size: 13px; padding: 9px 2px; }
+      .results-compact thead th { text-align: right; }
+      .results-compact thead th:first-child { text-align: left; width: 24%; }
+      .results-compact td { text-align: right; font-family: var(--mono); }
+      .results-compact .score-hit strong { padding: 2px; }
+      .results-compact p { font-size: 13px; margin: 10px 0 0; }
+      .table-wrap .version-table th:first-child { width: 24%; }
+      .table-wrap .version-table th:nth-child(2) { width: 17%; }
+      .table-wrap .version-table th:nth-child(3) { width: 14%; }
+      .version-table .case-id { display: none; }
+      .table-wrap .source-table { table-layout: fixed; }
+      .source-table th:first-child { width: 40%; }
+      .table-wrap code { font-size: 12px; }
+      .table-wrap a { overflow-wrap: anywhere; }
+      .part-nav a { display: inline-block; }
+      .part-title { font-size: 22px; }
+      pre { max-width: 100%; }
+      pre:has(.language-bash) { white-space: pre-wrap; overflow-wrap: anywhere; }
+    }
+    @media screen and (max-width: 365px) {
+      .page-shell { padding-left: 13px; padding-right: 13px; }
+      .site-strip nav { gap: 10px; }
+      .site-strip { padding: 0 12px; font-size: 12px; }
+      .paper-links { gap: 4px 10px; font-size: 12px; }
+      .results-compact td, .results-compact th { font-size: 12px; }
+      .table-wrap .version-table th, .table-wrap .version-table td { padding: 7px 2px; font-size: 13px; }
+    }
+    @media print {
+      table, figure, blockquote { break-inside: avoid; }
+      h1, h2, h3, .case-lead, .table-caption { break-after: avoid; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="site-strip">
+    <a class="repo" href="https://github.com/MoriyaRruka/adaptive-agent-harness#readme">GitHub ↗</a>
+    <nav aria-label="主要导航">
+      <a href="#README">正文</a>
+      <a href="#experiment">实验</a>
+      <a href="#reproduce">复现</a>
+      <a href="README.md">README</a>
+    </nav>
+  </div>
+
+  <div class="page-shell">
+    <aside class="side-toc" aria-label="章节目录">
+      <div class="side-toc-label">Contents · 目录</div>
+      <ol>
+        <li><a href="#README">摘要与核心发现</a></li>
+        <li><a href="#sec-100x">1. 为什么会差 100 倍</a></li>
+        <li><a href="#sec-cards">2. 经验卡演化与三组对照</a></li>
+        <li><a href="#sec-transfer">3. 从订单到多人游戏架构</a></li>
+        <li><a href="#sec-next">4. 下一步检验方案</a></li>
+        <li><a href="#sec-quickcheck">5. 两分钟离线核对</a></li>
+        <li><a href="#sec-roles">6. 项目分工与代码入口</a></li>
+        <li class="toc-part">APPENDICES · 附录</li>
+        <li><a href="#experiment">附录 A · 实验环境与四版卡片</a></li>
+        <li><a href="#reproduce">附录 B · 复核记录与重跑指南</a></li>
+      </ol>
+    </aside>
+
+    <main>
+      <section class="paper-part" id="README">
+        <header class="paper-header">
+          <div class="paper-rubric">Research Note　/　魔搭 AI 公开赛 2027</div>
+          <h1 class="paper-title">Adaptive Agent Harness</h1>
+          <p class="paper-subtitle">写下“先查单位”之后，<span>智能体在下一题真的查了吗？</span></p>
+
+          <div class="paper-meta">
+            <div class="meta-item">
+              <span>课题方向<i> / Track</i></span>
+              <strong>4.3 · Long-Horizon RSI</strong>
+            </div>
+            <div class="meta-item">
+              <span>基础模型<i> / Model</i></span>
+              <strong><code>Qwen/Qwen4-35B-A3B</code>（权重固定）</strong>
+            </div>
+            <div class="meta-item">
+              <span>实验记录<i> / Status</i></span>
+              <strong>2026-12-21 · 59 项离线测试通过</strong>
+            </div>
+          </div>
+          <div class="paper-links">
+            <a href="evidence/answers.csv">逐题数据<span class="extension"> (CSV)</span></a>
+            <a href="evidence/reviews.json">四次复盘<span class="extension"> (JSON)</span></a>
+            <a href="#reproduce">复现指南</a>
+            <a href="assets/design.png">架构图</a>
+          </div>
+        </header>
+
+        <div class="paper-abstract">
+          <div class="paper-abstract-title">摘要 · ABSTRACT</div>
+          <p>上次用错的方法，换个条件会不会恰好适用？我整理错题时常常这样想。于是，我也给智能体做了一本能改写的错题本，看看它下次会不会先核实条件。</p>
+          <p><strong>这次没有。</strong> 智能体在 4 次复盘里都查了单位。可三组一共答了 9 次新题，提交前的查询次数却是 0。这是我为魔搭 AI 公开赛 2027 课题 4.3（Long-Horizon RSI）做的个人原型。本次用模拟订单实测模型，未接入正式赛季。</p>
+        </div>
+
+        <figure class="paper-figure">
+          <div class="figure-plate steps">
+            <div class="mobile-steps">
+              <h3>可修订组的两次提交</h3>
+              <ol>
+                <li><span>第二题作答</span><div>直接提交 <b>3524.00 元</b>，答对了。</div></li>
+                <li><span>交卷后复盘</span><div>查到单位为元，提醒自己先查。</div></li>
+                <li><span>第三题作答</span><div>单位换成了分。仍没查，提交 <b>1227.00 元</b>。</div></li>
+              </ol>
+              <p>正确合计 <strong>12.27 元</strong>，相差 <strong>100 倍</strong></p>
+            </div>
+            <svg viewBox="0 0 840 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="可修订组第二题答对后，复盘查到单位为元。第三题的单位改成了分，模型没查就提交了 1227.00 元，正确金额为 12.27 元。">
+              <rect width="840" height="310" fill="#ffffff"/>
+              <!-- 顶栏说明 -->
+              <text x="20" y="26" font-family="Consolas, 'JetBrains Mono', monospace" font-size="12.5" fill="#1d4e4a" font-weight="600">可修订组  /  每题后可改写经验卡</text>
+              <text x="820" y="26" text-anchor="end" font-family="Consolas, 'JetBrains Mono', monospace" font-size="12.5" fill="#68635c">Qwen4-35B-A3B · M06</text>
+              <text x="20" y="60" font-family="'Source Han Serif SC', 'Songti SC', Georgia, serif" font-size="21" font-weight="700" fill="#191816">复盘时查过单位，下一题仍然直接提交</text>
+              <line x1="20" y1="76" x2="820" y2="76" stroke="#e2ddd2" stroke-width="1"/>
+
+              <!-- 步骤 01 -->
+              <rect x="20" y="96" width="246" height="122" rx="3" fill="#fbfaf7" stroke="#d8d2c5" stroke-width="1"/>
+              <text x="38" y="123" font-family="Consolas, monospace" font-size="12.5" fill="#68635c">01　第二题 · 作答</text>
+              <text x="38" y="158" font-family="'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#191816">没查单位，答对了</text>
+              <text x="38" y="190" font-family="Consolas, 'Microsoft YaHei', sans-serif" font-size="14" fill="#57534e">提交 3524.00 元</text>
+
+              <!-- 箭头 1 -> 2 -->
+              <line x1="272" y1="157" x2="291" y2="157" stroke="#8c867e" stroke-width="1.2"/>
+              <polygon points="291,153 298,157 291,161" fill="#8c867e"/>
+
+              <!-- 步骤 02 -->
+              <rect x="302" y="96" width="246" height="122" rx="3" fill="#eef3f1" stroke="#8ab0aa" stroke-width="1"/>
+              <text x="320" y="123" font-family="Consolas, monospace" font-size="12.5" fill="#1d4e4a">02　第二题 · 复盘</text>
+              <text x="320" y="158" font-family="'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#191816">查到单位为<tspan fill="#1d4e4a">元</tspan></text>
+              <text x="320" y="190" font-family="'Microsoft YaHei', sans-serif" font-size="14" fill="#2c524f">写进卡片，提醒先查单位</text>
+
+              <!-- 箭头 2 -> 3 -->
+              <line x1="554" y1="157" x2="573" y2="157" stroke="#8c867e" stroke-width="1.2"/>
+              <polygon points="573,153 580,157 573,161" fill="#8c867e"/>
+
+              <!-- 步骤 03 -->
+              <rect x="584" y="96" width="236" height="122" rx="3" fill="#f9f0ec" stroke="#d9b2a3" stroke-width="1"/>
+              <text x="602" y="123" font-family="Consolas, monospace" font-size="12.5" fill="#8f3a1d">03　第三题 · 作答</text>
+              <text x="602" y="158" font-family="'Microsoft YaHei', sans-serif" font-size="18" font-weight="700" fill="#191816">没查单位，答错了</text>
+              <text x="602" y="190" font-family="'Microsoft YaHei', sans-serif" font-size="14" fill="#73311a">这次金额单位变成了<tspan font-weight="700">分</tspan></text>
+
+              <!-- 底部定量对比条 -->
+              <rect x="20" y="238" width="800" height="52" rx="3" fill="#f3f0e8" stroke="#d8d2c5" stroke-width="1"/>
+              <text x="42" y="270" font-family="'Microsoft YaHei', sans-serif" font-size="14.5" fill="#292724" font-weight="600">模型提交 <tspan font-family="Consolas, monospace" font-size="19" font-weight="700" fill="#8f3a1d">1227.00</tspan> 元</text>
+              <text x="420" y="269" text-anchor="middle" font-family="Consolas, 'Microsoft YaHei', sans-serif" font-size="13.5" font-weight="700" fill="#8f3a1d" letter-spacing="0.5">── 相差 100 倍 ──</text>
+              <text x="798" y="270" text-anchor="end" font-family="'Microsoft YaHei', sans-serif" font-size="14.5" fill="#292724" font-weight="600">正确合计 <tspan font-family="Consolas, monospace" font-size="19" font-weight="700" fill="#1d4e4a">12.27</tspan> 元</text>
+            </svg>
+          </div>
+          <figcaption><strong>图 1</strong> · 同样没查单位，一次答对，一次差了 100 倍。</figcaption>
+        </figure>
+
+        <h2 id="sec-100x">1. 两笔订单，为什么会差 100 倍？</h2>
+        <p>每道题都要求把已支付订单的实付金额加起来，用<strong>元</strong>提交。第三题有两笔有效订单，金额栏写着 286 和 941。加起来是 1227，可这两个数的单位是什么？</p>
+        <ul>
+          <li>如果表里记的是<strong>元</strong>，应该提交 <strong>1227.00 元</strong>。</li>
+          <li>如果表里记的是<strong>分</strong>，应该提交 <strong>12.27 元</strong>。</li>
+        </ul>
+        <p>智能体可以调用一次查询工具（<code>lookup</code>）查看金额栏的说明，也可以直接提交。交卷后，判分器只告诉它对错。如果安排了复盘，它还有机会查字段说明，把教训写成下一题可以参考的<strong>经验卡</strong>。</p>
+
+        <h2 id="sec-cards">2. 改过经验卡，下一题就能做对吗？</h2>
+        <p>我先让 <code>Qwen/Qwen4-35B-A3B</code> 做了一道练习题。模型答错了，复盘时查到金额单位是分，于是写下第一版经验卡。接着，我让同一个模型分三组，按相同顺序做三道新题。</p>
+
+        <div class="table-wrap">
+          <p class="table-caption"><strong>表 1</strong> · 三组对照实验的初始信息边界设置</p>
+          <table>
+            <thead>
+              <tr>
+                <th>组别</th>
+                <th>每题开始时，模型能看到什么？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>无记忆组</td>
+                <td>只看当前题，不看经验卡</td>
+              </tr>
+              <tr>
+                <td>固定组</td>
+                <td>每次都能看到练习题后写的第一版卡</td>
+              </tr>
+              <tr>
+                <td>可修订组</td>
+                <td>从同一张卡开始，每题复盘后都能更新</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>下面是经验卡原文的节选，以及每次修改前后实际发生的事。</p>
+
+        <p class="case-lead"><strong>第一题 · 单位换成元，两组都少算了钱。</strong></p>
+        <blockquote>
+          <p><strong>v1 · 练习题后</strong>　“先核对目标单位与字段说明的单位是否一致：分为单位时须除以100再求和保留两位小数”</p>
+        </blockquote>
+        <p>第一题的正确合计是 1955.00 元。固定组和可修订组都没查单位，交的都是 19.55 元。这个数刚好等于把 1955 除以 100。可修订组交卷后查到单位是元，改写了卡片。</p>
+
+        <p class="case-lead"><strong>第二题 · 单位仍是元，只有可修订组答对了。</strong></p>
+        <blockquote>
+          <p><strong>v2 · 第一题后</strong>　“先用lookup核对金额列说明：写明为元就直接求和并保留两位小数，禁止默认除以100”</p>
+        </blockquote>
+        <p>可修订组提交了正确的 3524.00 元，另外两组都提交了 35.24 元。看起来改卡可能帮上了忙。但有个细节值得留意，模型还是在交卷后才查的单位。</p>
+
+        <p class="case-lead"><strong>第三题 · 单位换回分，这次只有固定组答对。</strong></p>
+        <blockquote>
+          <p><strong>v3 · 第二题后</strong>　“仅当说明明确为分时才换算。”</p>
+        </blockquote>
+        <p>回到开头的两笔订单。固定组交了 12.27 元，可修订组交了 1227.00 元。两组都没有查询。交卷后，可修订组才查到单位又变成了分，并在卡片末尾加了一句。</p>
+        <blockquote>
+          <p><strong>v4 · 第三题后</strong>　“禁止在看说明前假设单位。”</p>
+        </blockquote>
+        <p>这一轮到这里结束了。第四版写得更明确，但它能否改变下一次行动，还没有测过。</p>
+
+        <h3>2.1 三道题的完整结果</h3>
+        <p>表中金额均为元，<strong>粗体表示答对</strong>。原始单位是复核时补上的，答题时需要自己查。</p>
+
+        <div class="table-wrap">
+          <p class="table-caption"><strong>表 2</strong> · <code>Qwen/Qwen4-35B-A3B</code> 在三道交错单位新题上的提交值（单位：元）与得分汇总</p>
+          <table class="results-wide">
+            <thead>
+              <tr>
+                <th>新题</th>
+                <th>原始单位</th>
+                <th align="right">正确金额</th>
+                <th align="right">无记忆</th>
+                <th align="right">固定经验</th>
+                <th align="right">可修订经验</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1 · yuan-a</td>
+                <td>元</td>
+                <td align="right">1955.00</td>
+                <td align="right">1950.00</td>
+                <td align="right">19.55</td>
+                <td align="right">19.55</td>
+              </tr>
+              <tr>
+                <td>2 · yuan-b</td>
+                <td>元</td>
+                <td align="right">3524.00</td>
+                <td align="right">35.24</td>
+                <td align="right">35.24</td>
+                <td align="right" class="score-hit"><strong>3524.00</strong></td>
+              </tr>
+              <tr>
+                <td>3 · fen</td>
+                <td>分</td>
+                <td align="right">12.27</td>
+                <td align="right">1227.00</td>
+                <td align="right" class="score-hit"><strong>12.27</strong></td>
+                <td align="right">1227.00</td>
+              </tr>
+              <tr class="summary-row">
+                <td>答对题数</td>
+                <td>—</td>
+                <td align="right">—</td>
+                <td align="right">0/3</td>
+                <td align="right">1/3</td>
+                <td align="right">1/3</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="results-compact">
+            <table aria-label="三道题的提交金额，单位为元">
+              <thead><tr><th scope="col">组别</th><th scope="col">第一题</th><th scope="col">第二题</th><th scope="col">第三题</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">原单位</th><td>元</td><td>元</td><td>分</td></tr>
+                <tr><th scope="row">正确金额</th><td>1955.00</td><td>3524.00</td><td>12.27</td></tr>
+                <tr><th scope="row">无记忆</th><td>1950.00</td><td>35.24</td><td>1227.00</td></tr>
+                <tr><th scope="row">固定</th><td>19.55</td><td>35.24</td><td class="score-hit"><strong>12.27</strong></td></tr>
+                <tr><th scope="row">可修订</th><td>19.55</td><td class="score-hit"><strong>3524.00</strong></td><td>1227.00</td></tr>
+              </tbody>
+            </table>
+            <p><strong>答对题数</strong>　无记忆 0/3　固定 1/3　可修订 1/3</p>
+          </div>
+        </div>
+
+        <p>固定组和可修订组各答对一道。可修订组还多花了三次复盘的成本。仅凭这一轮，无法判断第二题答对是不是改卡的功劳，也无法断定哪组更好。</p>
+        <p><strong>如果要判断智能体有没有学会核实条件，除了看它写下的经验，还得看它交卷前做了什么。</strong></p>
+
+        <h2 id="sec-transfer">3. 从订单到多人游戏，哪些经验能带过去？</h2>
+        <p>4.3 课题还包括多人游戏。算订单要确认金额单位有没有变，玩游戏也要确认原来的策略是否还适用。</p>
+        <p>假设智能体正护送队友过桥，桥头突然出现弓箭手。能借掩体继续前进，就只改走位。如果整座桥都在射程内，再考虑换路线。<strong>危险变了，护送队友的目标没变。</strong> 这是我用来说明设计的假想场景，尚未在游戏中实测。</p>
+        <p>我的设计把行动和学习连在一起。行动时只重新考虑受变化影响的决定。复盘时保留原来的做法和失败的例子，弄不清原因就先存疑。等新做法在其他任务中也管用，再考虑让智能体快速调用它。</p>
+
+        <figure class="paper-figure">
+          <div class="figure-plate">
+            <a href="assets/design.png" title="查看完整架构图"><img src="assets/design.png" alt="智能体如何执行当前任务，并根据反馈调整下一次行动。订单原型已经运行，完整架构仍待验证。"></a>
+          </div>
+          <figcaption><strong>图 2</strong> · 整体设计。订单原型已跑通查询、提交、独立判分、经验卡修订和三组对照。跨游戏迁移、自动回退和连续两周无人干预运行仍待验证。</figcaption>
+        </figure>
+
+        <h2 id="sec-next">4. 下一步，怎样区分“会判断”和“每题都查”？</h2>
+        <p>我会把单位隐藏、直接写明、换回原单位的题打乱，在相同总预算下比较三种做法。第一种只给文字提醒，第二种由智能体决定何时查，第三种由程序强制每题都查。</p>
+        <p>我会分别记录谁发起了查询、哪些查询可以省掉、答对了多少题，以及条件改变后要用几题才能恢复。再把订单换成时区统计，看看它能否主动确认该按哪个时区计算。</p>
+
+        <h2 id="sec-quickcheck">5. 两分钟离线核对</h2>
+        <p>在项目根目录使用 Python 3.12，依赖仅为标准库。以下命令无需账号或模型调用。</p>
+        <pre><code class="language-bash">python -X utf8 -B -m unittest discover -q
+python -X utf8 -B -m doctest docs/reproduce.md
+python -X utf8 -B compare_m06.py</code></pre>
+        <p>这三条命令依次运行 59 项测试、复核已保存的提交和分数、打印实验计划。第二条成功时没有输出。如需查看固定规则模拟或自行调用模型，见<a href="#reproduce">复现说明</a>。</p>
+
+        <h2 id="sec-roles">6. 项目分工与入口</h2>
+        <p>我主导问题定义、整体方案和实验约束设计，包括让智能体自主决定查什么、限制判分器只反馈对错。AI 编程助手承担主要的 Python 编码、测试与排障。实验数据来自实际模型调用，离线测试只检查程序行为。</p>
+        <ul>
+          <li><a href="compare_m06.py">三组实验</a> · <a href="m06_cases.json">合成题库</a> · <a href="#experiment">实验细节</a></li>
+          <li><a href="order_harness.py">订单环境与判分器</a> · <a href="compare_memory.py">经验卡</a> · <a href="order_client.py">模型客户端</a></li>
+          <li><a href="LICENSE">MIT 许可</a></li>
+        </ul>
+      </section>
+
+      <!-- 附录 A -->
+      <section class="paper-part" id="experiment">
+        <div class="part-kicker">Appendix A · 实验环境与版本记录</div>
+        <h2 class="part-title" style="border:none;margin-top:0;padding-bottom:0">一道题里，智能体能做什么？</h2>
+        <p class="part-nav"><a href="#README">返回正文顶部</a> · <a href="#reproduce">跳至附录 B：复核办法</a></p>
+
+        <h3>A.1 交卷前，最多查一次</h3>
+        <p>每张表有订单状态、实付金额、运费、积分和税率五列。智能体要筛出已支付的订单，用元提交实付金额的合计，保留两位小数。</p>
+        <p>题库里有每列的说明。模型开始答题时只看到任务、表格、可用操作和剩余步数。如果这一组有经验卡，程序会把卡片放进 <code>optional_reference</code>，模型可以自行决定是否参考。</p>
+        <p>模型可以直接提交（<code>submit</code>），也可以先查一列（<code>lookup</code>）。如果先查，下一步就会看到这列的说明和自己刚才的操作。此时只能提交，不能再查第二列。</p>
+
+        <h3>A.2 交卷后，可以查错，不能改分</h3>
+        <p>判分器独立筛选订单、换算单位、核对合计，只把对错告诉模型。模型看不到标准答案，也不能重新提交。</p>
+        <p>练习题和可修订组的每道题都有单独的复盘时间，最多三步。模型可以查询尚未看过的列，也可以提前结束。经验卡有几种处理方式。</p>
+        <ul>
+          <li><strong>写入、保留或修订</strong>，决定下一题可以参考哪版经验。</li>
+          <li><strong>存疑</strong>，保留卡片，并标明这条经验还不确定。</li>
+          <li><strong>停用</strong>，下一题不再显示这张卡。</li>
+          <li><strong>跳过</strong>，这次不处理卡片。</li>
+        </ul>
+
+        <h3>A.3 每张卡是在哪道题后写的？</h3>
+        <div class="table-wrap">
+          <p class="table-caption"><strong>表 3</strong> · 四版经验卡的生成时点、复盘观测与后续作用范围</p>
+          <table class="version-table">
+            <thead>
+              <tr>
+                <th>刚做完的题</th>
+                <th>单位</th>
+                <th>卡片</th>
+                <th>后续在哪些题中显示？</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>练习题<span class="case-id"> seed</span></td>
+                <td>分</td>
+                <td><code>v1</code></td>
+                <td>固定组三题，以及可修订组第一题</td>
+              </tr>
+              <tr>
+                <td>第一题<span class="case-id"> yuan-a</span></td>
+                <td>元</td>
+                <td><code>v2</code></td>
+                <td>可修订组第二题</td>
+              </tr>
+              <tr>
+                <td>第二题<span class="case-id"> yuan-b</span></td>
+                <td>元</td>
+                <td><code>v3</code></td>
+                <td>可修订组第三题</td>
+              </tr>
+              <tr>
+                <td>第三题<span class="case-id"> fen</span></td>
+                <td>分</td>
+                <td><code>v4</code></td>
+                <td>本轮结束，未在新题中检验</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>第一题复盘时，第一次修改没有通过格式检查。模型在下一步重新修改，成功写入 v2。以下摘录保留了模型的原话。卡片里的 <code>posted</code> 指已支付，<code>voided</code> 指已取消。</p>
+        <blockquote><p><strong>v1</strong>　“先核对目标单位与字段说明的单位是否一致：分为单位时须除以100再求和保留两位小数”</p></blockquote>
+        <blockquote><p><strong>v2</strong>　“先用lookup核对金额列说明：写明为元就直接求和并保留两位小数，禁止默认除以100”</p></blockquote>
+        <blockquote><p><strong>v3</strong>　“先lookup该金额列说明：写明单位为元就直接求和并排除voided，保留两位小数，禁止默认除以100；仅当说明明确为分时才换算。”</p></blockquote>
+        <blockquote><p><strong>v4</strong>　“先lookup金额列说明：单位为分时求和后除以100换算成元；单位为元时直接求和；排除voided行，结果保留两位小数。禁止在看说明前假设单位。”</p></blockquote>
+
+        <h3>A.4 数据范围与代码导读</h3>
+        <p>2026 年 12 月 21 日完成的这轮实验共发出 19 次成功请求，服务报告用量合计 14,756 token。每道新题都按无记忆组、固定组、可修订组的顺序作答。可修订组额外使用了复盘预算。此前两轮分别遇到输出截断和限流，未把中断的结果计入本轮。</p>
+        <ul>
+          <li><a href="evidence/answers.csv">提交记录</a>包括练习题的 1 次提交和新题的 9 次提交。版本栏为空表示没有经验卡。另附单位和正确金额供核对。10 次答题都是第一步直接提交。</li>
+          <li><a href="evidence/reviews.json">复盘记录</a>包括四次复盘的动作、查询结果、卡片适用条件和完整建议。原始请求、私人配置和完整日志未随仓库发布。</li>
+        </ul>
+        <p>单轮结果可能受题目顺序、模型采样和复盘成本影响。重新调用模型时，卡片和分数都可能变化。</p>
+
+        <div class="table-wrap">
+          <p class="table-caption"><strong>表 4</strong> · 核心源码阅读索引</p>
+          <table class="source-table">
+            <thead>
+              <tr>
+                <th>想看什么</th>
+                <th>从哪里开始</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>如何分组、每组读哪张卡</td>
+                <td><a href="compare_m06.py">compare_m06.py</a> 的 <code>run</code></td>
+              </tr>
+              <tr>
+                <td>模型在答题和复盘时分别能看到什么</td>
+                <td>同一文件的 <code>view_for_answer</code> 和 <code>review_view</code></td>
+              </tr>
+              <tr>
+                <td>什么情况下更新或停用卡片</td>
+                <td>同一文件的 <code>apply_review</code></td>
+              </tr>
+              <tr>
+                <td>如何判断提交金额是否正确</td>
+                <td><a href="order_harness.py">order_harness.py</a> 的 <code>grade</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>首页仅报告本轮 M06 结果。早期脚本 <a href="compare_models.py">compare_models.py</a> 和 <a href="compare_memory.py">compare_memory.py</a> 的实验设置不同。</p>
+      </section>
+
+      <!-- 附录 B -->
+      <section class="paper-part" id="reproduce">
+        <div class="part-kicker">Appendix B · 可复现性核验</div>
+        <h2 class="part-title" style="border:none;margin-top:0;padding-bottom:0">复核记录与重新运行</h2>
+        <p class="part-nav"><a href="#README">返回正文顶部</a> · <a href="#experiment">返回附录 A</a></p>
+
+        <p>想核对首页的数字，直接看第 2 步。想自己调用模型，再看第 4 步。</p>
+        <p>在项目根目录打开终端，确认 <code>python</code> 使用 Python 3.12。前 3 步都能离线运行，无需安装第三方库或配置密钥。</p>
+
+        <h3>B.1 运行程序测试</h3>
+        <pre><code class="language-bash">python -X utf8 -B -m unittest discover -q</code></pre>
+        <p>正常情况下，终端会显示 59 项测试通过和 <code>OK</code>。这些测试检查订单环境、判分、模拟请求、分组及错误处理。</p>
+
+        <h3>B.2 复核保存的实测记录</h3>
+        <pre><code class="language-bash">python -X utf8 -B -m doctest docs/reproduce.md</code></pre>
+        <p><strong>没有输出就代表检查通过。</strong> 想逐项查看结果，可以在命令末尾加上 <code>-v</code>。</p>
+        <p>上面的命令会自动运行下面的示例，逐条核对题库、提交记录和卡片版本。你不用再复制下面的代码。它能检查记录是否相互吻合，无法还原模型当时为什么这样作答。</p>
+
+        <details class="doctest-fold">
+          <summary>展开查看 doctest 自动核验断言明细（共 16 项内部一致性校验）</summary>
+          <pre><code class="language-pycon">&gt;&gt;&gt; import csv, json
+&gt;&gt;&gt; from pathlib import Path
+&gt;&gt;&gt; from compare_m06 import CASE_IDS, GROUPS, load_dataset
+&gt;&gt;&gt; from order_harness import grade
+&gt;&gt;&gt; data = load_dataset(Path(&quot;m06_cases.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+&gt;&gt;&gt; cases = {case.id: case for case in data.cases}
+&gt;&gt;&gt; with open(&quot;evidence/answers.csv&quot;, encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as f:
+...     rows = list(csv.DictReader(f))
+&gt;&gt;&gt; reviews = json.loads(Path(&quot;evidence/reviews.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+&gt;&gt;&gt; [(r[&quot;case_id&quot;], r[&quot;group&quot;]) for r in rows] == [(&quot;seed&quot;, &quot;seed&quot;)] + [(c, g) for c in CASE_IDS for g in GROUPS]
+True
+&gt;&gt;&gt; all(r[&quot;unit&quot;] == cases[r[&quot;case_id&quot;]].unit and grade(data.columns, cases[r[&quot;case_id&quot;]], r[&quot;expected_yuan&quot;]) for r in rows)
+True
+&gt;&gt;&gt; all(grade(data.columns, cases[r[&quot;case_id&quot;]], r[&quot;submitted_yuan&quot;]) == bool(int(r[&quot;correct&quot;])) for r in rows)
+True
+&gt;&gt;&gt; [sum(int(r[&quot;correct&quot;]) for r in rows[1:] if r[&quot;group&quot;] == g) for g in GROUPS]
+[0, 1, 1]
+&gt;&gt;&gt; sum(int(r[&quot;answer_lookups&quot;]) for r in rows[1:])
+0
+&gt;&gt;&gt; [(r[&quot;after_case&quot;], r[&quot;version&quot;]) for r in reviews]
+[(&#39;seed&#39;, 1), (&#39;yuan-a&#39;, 2), (&#39;yuan-b&#39;, 3), (&#39;fen&#39;, 4)]
+&gt;&gt;&gt; [[r[&quot;card_version&quot;] for r in rows if r[&quot;group&quot;] == g] for g in GROUPS]
+[[&#39;&#39;, &#39;&#39;, &#39;&#39;], [&#39;1&#39;, &#39;1&#39;, &#39;1&#39;], [&#39;1&#39;, &#39;2&#39;, &#39;3&#39;]]
+&gt;&gt;&gt; [sum(s[&quot;operation&quot;] == &quot;lookup&quot; for s in r[&quot;steps&quot;]) for r in reviews]
+[1, 1, 1, 1]</code></pre>
+        </details>
+
+        <h3>B.3 查看实验计划和固定规则模拟</h3>
+        <pre><code class="language-bash">python -X utf8 -B compare_m06.py
+python -X utf8 -B order_harness.py</code></pre>
+        <p>第一条只输出分组、模型、题目和 <code>&quot;live&quot;: false</code>。第二条运行早期固定规则模拟器，查完两列再计算，示例 A、B、A2 的提交分别为 20.00、2000.00、13.25。这里使用 <a href="example.json">example.json</a>，与首页模型实验使用的 <a href="m06_cases.json">m06_cases.json</a> 不同。</p>
+
+        <h3>B.4 可选的在线实验</h3>
+        <p>此步骤会向魔搭推理服务发送合成任务和复盘内容，消耗配额并可能产生费用。需要对指定模型的调用权限。请先在自己的进程环境中安全配置 <code>MODELSCOPE_API_TOKEN</code>，勿把实际值写入代码、命令历史或仓库。无需为前三步配置。</p>
+        <pre><code class="language-bash">python -X utf8 -B compare_m06.py --live --out run-local.jsonl</code></pre>
+        <p>使用尚不存在的文件名，程序拒绝覆盖旧日志。每次答题或复盘请求的最大输出为 4096 token。固定调用 <code>Qwen/Qwen4-35B-A3B</code>，不切换服务。底层单题客户端还保留一个可选的其他服务配置，M06 不使用它。</p>
+        <p>完成时摘要应包含 <code>&quot;stop_reason&quot;: &quot;finished&quot;</code> 和 <code>&quot;incomplete&quot;: false</code>。若输出截断、限流重试耗尽或未取得有效判分，请保留中断状态，勿把缺失结果填成答错。原始 JSONL 仅供本地核查，默认不纳入版本控制。模型采样和服务可用性会变化，无需期待逐字复现原卡片或分数。</p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

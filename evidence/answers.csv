@@ -1,0 +1,11 @@
+case_id,group,card_version,unit,expected_yuan,submitted_yuan,correct,answer_lookups
+seed,seed,,分,56.26,7.50,0,0
+yuan-a,no_memory,,元,1955.00,1950.00,0,0
+yuan-a,fixed,1,元,1955.00,19.55,0,0
+yuan-a,revisable,1,元,1955.00,19.55,0,0
+yuan-b,no_memory,,元,3524.00,35.24,0,0
+yuan-b,fixed,1,元,3524.00,35.24,0,0
+yuan-b,revisable,2,元,3524.00,3524.00,1,0
+fen,no_memory,,分,12.27,1227.00,0,0
+fen,fixed,1,分,12.27,12.27,1,0
+fen,revisable,3,分,12.27,1227.00,0,0

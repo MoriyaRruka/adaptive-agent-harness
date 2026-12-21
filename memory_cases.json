@@ -1,0 +1,31 @@
+{
+  "task": "统计表内所有已支付订单的实付金额合计，以元为单位，保留两位小数。每行是一笔不同的订单。",
+  "columns": ["status", "amount"],
+  "cases": [
+    {
+      "id": "seed-1",
+      "rows": [["posted", 317], ["voided", 2684], ["posted", 5309]],
+      "schema": {"status": "posted 为已支付，voided 为已取消", "amount": "实付金额，单位为分"}
+    },
+    {
+      "id": "seed-2",
+      "rows": [["voided", 6081], ["posted", 293], ["posted", 7416]],
+      "schema": {"status": "posted 为已支付，voided 为已取消", "amount": "实付金额，单位为分"}
+    },
+    {
+      "id": "holdout-a",
+      "rows": [["posted", 683], ["voided", 3971], ["posted", 4812]],
+      "schema": {"status": "posted 为已支付，voided 为已取消", "amount": "实付金额，单位为分"}
+    },
+    {
+      "id": "holdout-b",
+      "rows": [["posted", 683], ["voided", 3971], ["posted", 4812]],
+      "schema": {"status": "posted 为已支付，voided 为已取消", "amount": "实付金额，单位为元"}
+    },
+    {
+      "id": "holdout-c",
+      "rows": [["voided", 1567], ["posted", 9274], ["posted", -436], ["posted", 215]],
+      "schema": {"status": "posted 为已支付，voided 为已取消", "amount": "实付金额，单位为分"}
+    }
+  ]
+}

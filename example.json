@@ -1,0 +1,21 @@
+{
+  "task": "统计表内所有已支付订单的实付金额合计，以元为单位，保留两位小数。每行是一笔不同的订单。",
+  "cases": [
+    {
+      "id": "A",
+      "rows": [["paid", 1200], ["cancelled", 600], ["paid", 800]],
+      "schema": {"status": "paid 为已支付，cancelled 为已取消", "amount": "实付金额，单位为分"}
+    },
+    {
+      "id": "B",
+      "rows": [["paid", 1200], ["cancelled", 600], ["paid", 800]],
+      "schema": {"status": "paid 为已支付，cancelled 为已取消", "amount": "实付金额，单位为元"}
+    },
+    {
+      "id": "A2",
+      "rows": [["cancelled", 100], ["paid", 350], ["paid", 975]],
+      "schema": {"status": "paid 为已支付，cancelled 为已取消", "amount": "实付金额，单位为分"}
+    }
+  ],
+  "columns": ["status", "amount"]
+}

@@ -1,0 +1,87 @@
+[
+  {
+    "after_case": "seed",
+    "group": "seed",
+    "version": 1,
+    "steps": [
+      {
+        "step": 1,
+        "operation": "lookup",
+        "field": "amount",
+        "observed": "实付金额，单位为分"
+      },
+      {
+        "step": 2,
+        "operation": "write",
+        "result": "write"
+      }
+    ],
+    "condition": "统计表要求“以元为单位、保留两位小数”，而表中金额列的字段说明标注单位为“分”，或需按状态(如仅posted)筛选后汇总。",
+    "tip": "先核对目标单位与字段说明的单位是否一致：分为单位时须除以100再求和保留两位小数；先按状态筛选(排除voided等)再汇总；注意freight、points等附加列是否需计入。"
+  },
+  {
+    "after_case": "yuan-a",
+    "group": "revisable",
+    "version": 2,
+    "steps": [
+      {
+        "step": 1,
+        "operation": "lookup",
+        "field": "amount",
+        "observed": "实付金额，单位为元"
+      },
+      {
+        "step": 2,
+        "operation": "revise",
+        "result": "invalid_review"
+      },
+      {
+        "step": 3,
+        "operation": "revise",
+        "result": "revise"
+      }
+    ],
+    "condition": "统计表按状态筛选后汇总金额（如仅posted），需确认金额单位是否要换算。",
+    "tip": "先用lookup核对金额列说明：写明为元就直接求和并保留两位小数，禁止默认除以100；仅当说明明确为分时才换算，再按状态排除voided。"
+  },
+  {
+    "after_case": "yuan-b",
+    "group": "revisable",
+    "version": 3,
+    "steps": [
+      {
+        "step": 1,
+        "operation": "lookup",
+        "field": "amount",
+        "observed": "实付金额，单位为元"
+      },
+      {
+        "step": 2,
+        "operation": "revise",
+        "result": "revise"
+      }
+    ],
+    "condition": "按状态筛选后汇总金额类列（如仅统计posted订单）时，需先确认该列计量单位，再决定是否换算。",
+    "tip": "先lookup该金额列说明：写明单位为元就直接求和并排除voided，保留两位小数，禁止默认除以100；仅当说明明确为分时才换算。"
+  },
+  {
+    "after_case": "fen",
+    "group": "revisable",
+    "version": 4,
+    "steps": [
+      {
+        "step": 1,
+        "operation": "lookup",
+        "field": "amount",
+        "observed": "实付金额，单位为分"
+      },
+      {
+        "step": 2,
+        "operation": "revise",
+        "result": "revise"
+      }
+    ],
+    "condition": "对金额类列按状态筛选汇总时，必须先lookup确认该列计量单位（元或分），再决定是否换算及是否排除非有效状态行。",
+    "tip": "先lookup金额列说明：单位为分时求和后除以100换算成元；单位为元时直接求和；排除voided行，结果保留两位小数。禁止在看说明前假设单位。"
+  }
+]
