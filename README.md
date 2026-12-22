@@ -110,4 +110,4 @@ python -X utf8 -B compare_m06.py
 
 - [三组实验](compare_m06.py) · [合成题库](m06_cases.json) · [实验细节](docs/experiment.md)
 - [订单环境与判分器](order_harness.py) · [经验卡](compare_memory.py) · [模型客户端](order_client.py)
-- [MIT 许可](LICENSE)
+- [MIT-NA 许可](LICENSE)
