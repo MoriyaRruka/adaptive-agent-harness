@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="同一模型，三种记忆策略。用订单实验追踪智能体如何修订经验，以及在条件变化时是否主动查证。">
-  <title>Adaptive Agent Harness · 图解研究简报</title>
+  <meta name="description" content="从模拟订单实测到多步决策评测，研究环境变化时，智能体能否把复盘经验用于下一次行动。">
+  <title>Adaptive Agent Harness · 复盘之后，智能体会改变行动吗？</title>
   <style>
     :root {
       --paper: #fbfaf7;
@@ -673,15 +673,15 @@ figcaption a{color:var(--accent)}
       <div class="side-toc-label">Contents · 目录</div>
       <ol>
         <li><a href="#README">摘要与核心发现</a></li>
-        <li><a href="#sec-100x">1. 为什么会差 100 倍</a></li>
-        <li><a href="#sec-cards">2. 经验卡演化与三组对照</a></li>
+        <li><a href="#sec-transfer">1. 六类多步决策环境</a></li>
+        <li><a href="#sec-100x">2. 订单实测与百倍误差</a></li>
+        <li><a href="#sec-cards">3. 经验卡演化与三组对照</a></li>
         <li class="sub"><a href="#evolution">图 2　四版经验卡</a></li>
-        <li><a href="#sec-transfer">3. 从订单到多人游戏架构</a></li>
-        <li class="sub"><a href="#bridge">图 3　过桥决策</a></li>
-        <li class="sub"><a href="#architecture">图 4　双循环全图</a></li>
-        <li><a href="#sec-next">4. 下一步检验方案</a></li>
+        <li><a href="#sec-next">4. 后续研究计划</a></li>
         <li><a href="#sec-quickcheck">5. 两分钟离线核对</a></li>
         <li><a href="#sec-roles">6. 项目分工与代码入口</a></li>
+        <li class="sub"><a href="#bridge">图 3　过桥决策</a></li>
+        <li class="sub"><a href="#architecture">图 4　双循环全图</a></li>
         <li class="toc-part">APPENDICES · 附录</li>
         <li><a href="#experiment">附录 A · 实验环境与四版卡片</a></li>
         <li><a href="#reproduce">附录 B · 复核记录与重跑指南</a></li>
@@ -693,7 +693,7 @@ figcaption a{color:var(--accent)}
         <header class="paper-header">
           <div class="paper-rubric">Research Note　/　魔搭 AI 公开赛 2027</div>
           <h1 class="paper-title">Adaptive Agent Harness</h1>
-          <p class="paper-subtitle">写下“先查单位”之后，<span>智能体在下一题真的查了吗？</span></p>
+          <p class="paper-subtitle">环境变了，<span>复盘经验能改变智能体的下一步吗？</span></p>
 
           <div class="paper-meta">
             <div class="meta-item">
@@ -706,7 +706,7 @@ figcaption a{color:var(--accent)}
             </div>
             <div class="meta-item">
               <span>实验记录<i> / Status</i></span>
-              <strong>2026-12-21 · 59 项离线测试通过</strong>
+              <strong>2026-12-23 · 先导研究</strong>
             </div>
           </div>
           <div class="paper-links">
@@ -714,16 +714,34 @@ figcaption a{color:var(--accent)}
             <a href="evidence/reviews.json">四次复盘<span class="extension"> (JSON)</span></a>
             <a href="#evolution">逐版看经验卡</a>
             <a href="#reproduce">复现指南</a>
-            <a href="#architecture">架构图</a>
+            <a href="#sec-next">研究计划</a>
           </div>
         </header>
 
         <div class="paper-abstract">
           <div class="paper-abstract-title">摘要 · ABSTRACT</div>
-          <p>上次用错的方法，换个条件会不会恰好适用？我整理错题时常常这样想。于是，我也给智能体做了一本能改写的错题本，看看它下次会不会先核实条件。</p>
-          <p><strong>这次没有。</strong> 智能体在 4 次复盘里都查了单位。可三组一共答了 9 次新题，提交前的查询次数却是 0。这是我为魔搭 AI 公开赛 2027 课题 4.3（Long-Horizon RSI）做的个人原型。本次用模拟订单实测模型，未接入正式赛季。</p>
+          <p>智能体拿到新证据后，会调整原来的做法吗？我为此设计了<a href="#sec-transfer">六类多步决策环境</a>，已完成 <strong>40 种情形的离线验证</strong>，模型评测待开展。</p>
+          <p><strong>订单实测</strong>中，4 次复盘都查了单位，三组共 9 次新题作答却都没在提交前查证。</p>
+          <p><a href="#sec-next">后续计划</a>包括公开基准评测、强基线对照和算法形式化。</p>
         </div>
 
+        <h2 id="sec-transfer">1. 六类多步决策环境</h2>
+        <p>每类任务都有多个看起来相同的开局。智能体要在有限预算内，根据途中得到的证据决定下一步。下表比较同一预算下两种策略的表现。</p>
+        <table>
+          <thead><tr><th scope="col">环境</th><th scope="col">固定操作上限</th><th scope="col">参考策略</th></tr></thead>
+          <tbody>
+            <tr><td>材料失效诊断</td><td>5 / 6</td><td>6 / 6</td></tr>
+            <tr><td>对账差额定位</td><td>4 / 8</td><td>8 / 8</td></tr>
+            <tr><td>公告冲突判断</td><td>6 / 8</td><td>8 / 8</td></tr>
+            <tr><td>报表修复</td><td>2 / 4</td><td>4 / 4</td></tr>
+            <tr><td>仓库调拨</td><td>2 / 6</td><td>6 / 6</td></tr>
+            <tr><td>雾中导航</td><td>2 / 8</td><td>8 / 8</td></tr>
+          </tbody>
+        </table>
+        <p>表中为成功情形数 / 总情形数。固定操作上限由程序穷举得出。智能体预先选好操作，最后仍可根据观察提交答案。参考策略可随观察改变下一步。后三类还涉及不可撤销的选择。<strong>这些是程序验证结果，模型尚未作答。</strong></p>
+
+        <h2 id="sec-100x">2. 订单实测，为什么会差 100 倍？</h2>
+        <p>我先用模拟订单把问题缩小到一个可直接观察的动作。智能体在复盘时查过单位，换一笔订单，它还会查吗？</p>
         <figure class="paper-figure" id="lookup"><div class="study">
   <div class="eyebrow"><span>行为记录　/　M06</span><span>合成订单 · 模型实测</span></div>
   <div class="headline">模型在什么时候查了金额单位？</div>
@@ -734,7 +752,6 @@ figcaption a{color:var(--accent)}
   <div class="lineout"><span>第三题提交 <b class="issue">1227.00</b> 元</span><span class="times">是正确值的 100 倍</span><span>正确值 <b>12.27</b> 元</span></div>
 </div><figcaption><strong>图 1</strong>　每个点代表一次复盘或作答。实心表示查过单位，空心表示未查。下方金额取自可修订组。两个阶段的任务不同，比例仅描述本轮行为。</figcaption></figure>
 
-        <h2 id="sec-100x">1. 两笔订单，为什么会差 100 倍？</h2>
         <p>每道题都要求把已支付订单的实付金额加起来，用<strong>元</strong>提交。第三题有两笔有效订单，金额栏写着 286 和 941。加起来是 1227，可这两个数的单位是什么？</p>
         <ul>
           <li>如果表里记的是<strong>元</strong>，应该提交 <strong>1227.00 元</strong>。</li>
@@ -742,7 +759,9 @@ figcaption a{color:var(--accent)}
         </ul>
         <p>智能体可以调用一次查询工具（<code>lookup</code>）查看金额栏的说明，也可以直接提交。交卷后，判分器只告诉它对错。如果安排了复盘，它还有机会查字段说明，把教训写成下一题可以参考的<strong>经验卡</strong>。</p>
 
-        <h2 id="sec-cards">2. 改过经验卡，下一题就能做对吗？</h2>
+        <p>另做一组配对实验时，我保持可见表格和起始经验相同，只改变隐藏单位。智能体两次都没查证，都提交了 2,000 元。以元记账时答对，以分记账时应为 20 元。<strong>单看答对的那次，就看不出它跳过了查证。</strong></p>
+
+        <h2 id="sec-cards">3. 改过经验卡，下一题就能做对吗？</h2>
         <p>我先让 <code>Qwen/Qwen4-35B-A3B</code> 做了一道练习题。模型答错了，复盘时查到金额单位是分，于是写下第一版经验卡。接着，我让同一个模型分三组，按相同顺序做三道新题。</p>
 
         <div class="table-wrap">
@@ -881,7 +900,27 @@ figcaption a{color:var(--accent)}
         <p>固定组和可修订组各答对一道。可修订组还多花了三次复盘的成本。仅凭这一轮，无法判断第二题答对是不是改卡的功劳，也无法断定哪组更好。</p>
         <p><strong>如果要判断智能体有没有学会核实条件，除了看它写下的经验，还得看它交卷前做了什么。</strong></p>
 
-        <h2 id="sec-transfer">3. 从订单到多人游戏，哪些经验能带过去？</h2>
+        <h2 id="sec-next">4. 如何验证经验带来的改进？</h2>
+        <p><strong>公开基准评测。</strong> 计划选用需要连续决策、环境条件会变化的公开基准，考察智能体在未见任务上的成功率，以及条件改变后恢复表现所需的任务数。</p>
+        <p><strong>强基线对照。</strong> 在相同基础模型、工具权限和计算预算下，与有代表性的记忆和自我改进方法比较。再逐项移除关键组件，观察成功率和推理成本如何变化。</p>
+        <p><strong>算法形式化。</strong> 明确定义每一步可观察的信息、可选行动和经验更新规则，分析方法的计算开销，以及旧经验在哪些条件下会失效。</p>
+        <p><strong>证据边界。</strong> 目前的模型实测限于小样本模拟订单。一次配对无法确定错误的成因，也无法证明长期改进。下方复现材料覆盖最初的三组实验，补充配对单独统计。</p>
+
+        <h2 id="sec-quickcheck">5. 两分钟离线核对</h2>
+        <p>在项目根目录使用 Python 3.12，依赖仅为标准库。以下命令无需账号或模型调用。</p>
+        <pre><code class="language-bash">python -X utf8 -B -m unittest discover -q
+python -X utf8 -B -m doctest docs/reproduce.md
+python -X utf8 -B compare_m06.py</code></pre>
+        <p>这三条命令依次运行 59 项测试、复核已保存的提交和分数、打印实验计划。第二条成功时没有输出。如需查看固定规则模拟或自行调用模型，见<a href="#reproduce">复现说明</a>。</p>
+
+        <h2 id="sec-roles">6. 项目分工与入口</h2>
+        <p>我主导问题定义、整体方案和实验约束设计，包括让智能体自主决定查什么、限制判分器只反馈对错。AI 编程助手承担主要的 Python 编码、测试与排障。实验数据来自实际模型调用，离线测试只检查程序行为。</p>
+        <ul>
+          <li><a href="compare_m06.py">三组实验</a> · <a href="m06_cases.json">合成题库</a> · <a href="#experiment">实验细节</a></li>
+          <li><a href="order_harness.py">订单环境与判分器</a> · <a href="compare_memory.py">经验卡</a> · <a href="order_client.py">模型客户端</a></li>
+          <li><a href="LICENSE">MIT-NA 许可</a></li>
+        </ul>
+        <h2>补充图解 · 从订单到多人游戏</h2>
         <p>4.3 课题还包括多人游戏。算订单要确认金额单位有没有变，玩游戏也要确认原来的策略是否还适用。</p>
         <p>假设智能体正护送队友过桥，岸边突然出现弓箭手。能借掩体继续前进，就只改走位。如果整座桥都在射程内，再考虑换路线。<strong>危险变了，护送队友的目标没变。</strong> 这是我用来说明设计的假想场景，尚未在游戏中实测。</p>
         <figure class="paper-figure" id="bridge"><div class="study">
@@ -930,24 +969,6 @@ figcaption a{color:var(--accent)}
 </figure>
 <p><strong>实现范围。</strong>订单原型已跑通查询、提交、独立判分、经验卡修订和三组对照。动态分流、跨游戏迁移、自动回退和连续两周无人干预运行仍待验证。</p>
 
-        <h2 id="sec-next">4. 下一步，怎样区分“会判断”和“每题都查”？</h2>
-        <p>我会把单位隐藏、直接写明、换回原单位的题打乱，在相同总预算下比较三种做法。第一种只给文字提醒，第二种由智能体决定何时查，第三种由程序强制每题都查。</p>
-        <p>我会分别记录谁发起了查询、哪些查询可以省掉、答对了多少题，以及条件改变后要用几题才能恢复。再把订单换成时区统计，看看它能否主动确认该按哪个时区计算。</p>
-
-        <h2 id="sec-quickcheck">5. 两分钟离线核对</h2>
-        <p>在项目根目录使用 Python 3.12，依赖仅为标准库。以下命令无需账号或模型调用。</p>
-        <pre><code class="language-bash">python -X utf8 -B -m unittest discover -q
-python -X utf8 -B -m doctest docs/reproduce.md
-python -X utf8 -B compare_m06.py</code></pre>
-        <p>这三条命令依次运行 59 项测试、复核已保存的提交和分数、打印实验计划。第二条成功时没有输出。如需查看固定规则模拟或自行调用模型，见<a href="#reproduce">复现说明</a>。</p>
-
-        <h2 id="sec-roles">6. 项目分工与入口</h2>
-        <p>我主导问题定义、整体方案和实验约束设计，包括让智能体自主决定查什么、限制判分器只反馈对错。AI 编程助手承担主要的 Python 编码、测试与排障。实验数据来自实际模型调用，离线测试只检查程序行为。</p>
-        <ul>
-          <li><a href="compare_m06.py">三组实验</a> · <a href="m06_cases.json">合成题库</a> · <a href="#experiment">实验细节</a></li>
-          <li><a href="order_harness.py">订单环境与判分器</a> · <a href="compare_memory.py">经验卡</a> · <a href="order_client.py">模型客户端</a></li>
-          <li><a href="LICENSE">MIT 许可</a></li>
-        </ul>
       </section>
 
       <!-- 附录 A -->
