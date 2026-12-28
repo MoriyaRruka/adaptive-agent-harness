@@ -1,0 +1,4 @@
+﻿domain,n,single_silent,single_immediate,cycle_silent,cycle_immediate,delta
+finance,256,50,206,4,187,0.2622526041666667
+healthcare,256,55,201,5,177,-0.0533203125
+manufacturing,256,55,201,5,189,-0.0153125
